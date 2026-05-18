@@ -27,14 +27,14 @@ interface BigIntWithToJSON {
 const server = createServer(handleGameplaySocketConnection)
 
 server.listen(gameplayPort, host, () => {
-	console.log(`Gameplay server listening on ${host}:${gameplayPort}`)
+	console.log(`Gameplay server internal bind listening on ${host}:${gameplayPort}`)
 	if (
 		(explicitGameplayPort || railwayApplicationPort) &&
 		genericPort &&
 		gameplayPort !== genericPort
 	) {
 		console.log(
-			`Gameplay TCP port detected; using ${gameplayPort} instead of generic PORT ${genericPort}.`,
+			`Gameplay TCP bind port detected; using internal port ${gameplayPort} instead of generic PORT ${genericPort}.`,
 		)
 	} else if (
 		isRailwayDeployment &&
@@ -44,7 +44,7 @@ server.listen(gameplayPort, host, () => {
 		gameplayPort !== genericPort
 	) {
 		console.log(
-			`Railway TCP deployment detected; using default gameplay port ${gameplayPort} instead of generic PORT ${genericPort}.`,
+			`Railway TCP deployment detected; using internal fallback port ${gameplayPort} instead of generic PORT ${genericPort}. The public TCP proxy port is separate.`,
 		)
 	}
 	if (railwayTcpProxyDomain && railwayTcpProxyPort) {

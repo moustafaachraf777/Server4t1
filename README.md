@@ -4,7 +4,7 @@ TCP game server for the Balatro multiplayer mod. This README documents the curre
 
 ## Overview
 
-- Main game transport: raw TCP sockets. The source default is port `8788`; the local Windows helper sets `PORT=12345` to match the mod's default local config.
+- Main game transport: raw TCP sockets. Local development defaults to `127.0.0.1:12345`. Railway/container deploys use an internal bind port, then Railway exposes a separate public TCP proxy host/port for players.
 - Message format: newline-delimited JSON
 - Keep-alive: initial ping after `15s`, then `5s` retries up to `4` times
 - Main server bind: `127.0.0.1` by default for local runs, auto-`0.0.0.0` on Railway
@@ -35,21 +35,21 @@ npm run start
 ```
 
 Environment variables:
-- `PORT`: gameplay server port, default `8788`
-- `GAMEPLAY_PORT`: explicit gameplay TCP port override; useful when a host also sets a generic `PORT`
+- `GAMEPLAY_PORT`: explicit internal gameplay TCP bind port. Use this when you know exactly which port the server process should listen on.
+- `PORT`: local/generic gameplay port fallback outside Railway. The Windows helper uses `GAMEPLAY_PORT=12345` instead so it does not depend on a generic port name.
 - `HOST`: gameplay bind host, default `127.0.0.1` locally or `0.0.0.0` on Railway
 - `ADMIN_PORT`: optional admin server port, default `8789`
 - `ADMIN_PUBLIC_KEY_PATH`: optional path to `admin_public.pem`
 
 For local Windows startup there is also a helper script at `../start_local_server.bat`.
-Use that helper, or set `PORT=12345` manually, when smoke testing against the default `multiplayer mod/config.lua`.
+Use that helper, or set `GAMEPLAY_PORT=12345` manually, when smoke testing against a local mod config that points at `localhost` / `127.0.0.1`.
 
 Railway notes:
-- Railway TCP Proxy should target the gameplay application port. With this Dockerfile, use application port `8788` unless you intentionally set `GAMEPLAY_PORT` or Railway provides `RAILWAY_TCP_APPLICATION_PORT`.
+- Railway TCP Proxy should target the server's internal gameplay application port. With this Dockerfile, use application port `8788` unless you intentionally set `GAMEPLAY_PORT` or Railway provides `RAILWAY_TCP_APPLICATION_PORT`.
 - When `RAILWAY_TCP_APPLICATION_PORT` is present, the server listens on that port automatically so it matches the TCP Proxy target port.
 - If Railway also sets a generic `PORT`, the server does not use that generic HTTP-style port for TCP gameplay unless no Railway deployment is detected.
 - When `RAILWAY_TCP_PROXY_DOMAIN` and `RAILWAY_TCP_PROXY_PORT` are present, the server logs the public TCP proxy endpoint on startup.
-- The server does not need its public Railway host or public Railway port hardcoded in source.
+- The server does not need its public Railway host or public Railway port hardcoded in source. Players should put the public TCP proxy host/port into the mod config, not the internal bind port.
 
 For LAN or container hosting outside Railway, set `HOST=0.0.0.0` explicitly. The safer local default remains loopback-only.
 

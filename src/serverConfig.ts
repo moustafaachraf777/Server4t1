@@ -24,7 +24,9 @@ export interface ServerConfig {
 	railwayTcpProxyPort?: number
 }
 
-export const DEFAULT_GAMEPLAY_PORT = 8788
+export const DEFAULT_LOCAL_GAMEPLAY_PORT = 12345
+export const DEFAULT_RAILWAY_GAMEPLAY_PORT = 8788
+export const DEFAULT_GAMEPLAY_PORT = DEFAULT_LOCAL_GAMEPLAY_PORT
 export const DEFAULT_ADMIN_PORT = 8789
 
 export const parseOptionalPort = (
@@ -71,15 +73,20 @@ export const resolveServerConfig = (
 	)
 	const explicitGameplayPort = parseOptionalPort(env.GAMEPLAY_PORT)
 	const genericPort = parseOptionalPort(env.PORT)
+	const inferredGameplayPort = isRailwayDeployment
+		? railwayApplicationPort
+		: genericPort
+	const fallbackGameplayPort = isRailwayDeployment
+		? DEFAULT_RAILWAY_GAMEPLAY_PORT
+		: DEFAULT_LOCAL_GAMEPLAY_PORT
 
 	return {
 		adminPort: parsePort(env.ADMIN_PORT, DEFAULT_ADMIN_PORT),
 		explicitGameplayPort,
 		gameplayPort:
 			explicitGameplayPort ??
-			railwayApplicationPort ??
-			(isRailwayDeployment ? DEFAULT_GAMEPLAY_PORT : genericPort) ??
-			DEFAULT_GAMEPLAY_PORT,
+			inferredGameplayPort ??
+			fallbackGameplayPort,
 		genericPort,
 		host: parseHost(
 			env.HOST,

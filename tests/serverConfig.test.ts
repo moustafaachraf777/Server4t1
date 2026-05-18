@@ -3,6 +3,7 @@ import test from 'node:test'
 import {
 	DEFAULT_ADMIN_PORT,
 	DEFAULT_GAMEPLAY_PORT,
+	DEFAULT_RAILWAY_GAMEPLAY_PORT,
 	isLoopbackHost,
 	parseOptionalPort,
 	resolveServerConfig,
@@ -10,6 +11,7 @@ import {
 
 test('parseOptionalPort accepts only integer TCP port values', () => {
 	assert.equal(parseOptionalPort('1'), 1)
+	assert.equal(parseOptionalPort('12345'), 12345)
 	assert.equal(parseOptionalPort('65535'), 65535)
 	assert.equal(parseOptionalPort('8788'), 8788)
 
@@ -96,7 +98,7 @@ test('resolveServerConfig handles Railway TCP deployment defaults and proxy info
 			railwayTcpProxyPort: config.railwayTcpProxyPort,
 		},
 		{
-			gameplayPort: DEFAULT_GAMEPLAY_PORT,
+			gameplayPort: DEFAULT_RAILWAY_GAMEPLAY_PORT,
 			genericPort: 3000,
 			host: '0.0.0.0',
 			isRailwayDeployment: true,
