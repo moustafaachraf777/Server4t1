@@ -1,0 +1,198 @@
+import type {
+	ActionCreateLobby,
+	ActionHandlerArgs,
+	ActionJoinLobby,
+	ActionKickPlayer,
+	ActionMakePlayerHost,
+	ActionSetLobbyType,
+	ActionSetTeam,
+	ActionSetTeamLock,
+	LobbyOptionWireValue,
+} from '../../../actions.js'
+import {
+	createLobbyAction,
+	joinLobbyAction,
+} from '../../../lobbyEntryHandlers.js'
+import {
+	kickPlayerAction,
+	leaveLobbyAction,
+	makePlayerHostAction,
+} from '../../../lobbyModerationHandlers.js'
+import {
+	lobbyInfoAction,
+	readyLobbyAction,
+	unreadyLobbyAction,
+} from '../../../lobbySessionHandlers.js'
+import { setLobbyTypeAction } from '../../../lobbyTypeHandlers.js'
+import { setTeamAction, setTeamLockAction } from '../../../teamHandlers.js'
+import { PROTOCOL_V2_SCHEMA_IDS } from '../schemaIds.js'
+import {
+	MAX_GAME_MODE_LENGTH,
+	MAX_LOBBY_CODE_LENGTH,
+	MAX_LOBBY_TYPE_LENGTH,
+	MAX_OPTION_STRING_LENGTH,
+	MAX_PLAYER_ID_LENGTH,
+} from './limits.js'
+import {
+	type IncomingProtocolV2RouteEntry,
+	type ProtocolPayloadValidator,
+	clientIncomingRoute,
+	hasBoolean,
+	hasNonEmptyStringWithinLength,
+	hasOptionalStringWithinLength,
+	hasStringWithinLength,
+	isRecordPayload,
+	validatedIncomingRoute,
+} from './shared.js'
+
+const isLobbyOptionWireValue = (
+	value: unknown,
+): value is LobbyOptionWireValue | undefined =>
+	value === undefined ||
+	value === null ||
+	(typeof value === 'string' && value.length <= MAX_OPTION_STRING_LENGTH) ||
+	typeof value === 'number' ||
+	typeof value === 'boolean'
+
+const hasOptionalLobbyOptions = (
+	payload: Record<string, unknown>,
+	key: string,
+) => {
+	const options = payload[key]
+	if (options === undefined) {
+		return true
+	}
+
+	if (!isRecordPayload(options)) {
+		return false
+	}
+
+	return Object.values(options).every(isLobbyOptionWireValue)
+}
+
+const validateCreateLobbyPayload: ProtocolPayloadValidator<
+	ActionHandlerArgs<ActionCreateLobby>
+> = (payload: unknown): payload is ActionHandlerArgs<ActionCreateLobby> =>
+	isRecordPayload(payload) &&
+	hasStringWithinLength(payload, 'gameMode', MAX_GAME_MODE_LENGTH) &&
+	hasStringWithinLength(payload, 'lobbyType', MAX_LOBBY_TYPE_LENGTH) &&
+	hasOptionalLobbyOptions(payload, 'options')
+
+const validateJoinLobbyPayload: ProtocolPayloadValidator<
+	ActionHandlerArgs<ActionJoinLobby>
+> = (payload: unknown): payload is ActionHandlerArgs<ActionJoinLobby> =>
+	isRecordPayload(payload) &&
+	hasNonEmptyStringWithinLength(payload, 'code', MAX_LOBBY_CODE_LENGTH)
+
+const validatePlayerTargetPayload: ProtocolPayloadValidator<
+	ActionHandlerArgs<ActionKickPlayer | ActionMakePlayerHost>
+> = (
+	payload: unknown,
+): payload is ActionHandlerArgs<ActionKickPlayer | ActionMakePlayerHost> =>
+	isRecordPayload(payload) &&
+	hasNonEmptyStringWithinLength(payload, 'playerId', MAX_PLAYER_ID_LENGTH)
+
+const validateSetLobbyTypePayload: ProtocolPayloadValidator<
+	ActionHandlerArgs<ActionSetLobbyType>
+> = (payload: unknown): payload is ActionHandlerArgs<ActionSetLobbyType> =>
+	isRecordPayload(payload) &&
+	hasStringWithinLength(payload, 'lobbyType', MAX_LOBBY_TYPE_LENGTH)
+
+const validateSetTeamPayload: ProtocolPayloadValidator<
+	ActionHandlerArgs<ActionSetTeam>
+> = (payload: unknown): payload is ActionHandlerArgs<ActionSetTeam> =>
+	isRecordPayload(payload) &&
+	typeof payload.team === 'number' &&
+	Number.isInteger(payload.team) &&
+	hasOptionalStringWithinLength(payload, 'playerId', MAX_PLAYER_ID_LENGTH)
+
+const validateSetTeamLockPayload: ProtocolPayloadValidator<
+	ActionHandlerArgs<ActionSetTeamLock>
+> = (payload: unknown): payload is ActionHandlerArgs<ActionSetTeamLock> =>
+	isRecordPayload(payload) &&
+	hasBoolean(payload, 'locked') &&
+	hasOptionalStringWithinLength(payload, 'playerId', MAX_PLAYER_ID_LENGTH)
+
+export const LOBBY_INCOMING_PROTOCOL_ROUTE_ENTRIES: readonly IncomingProtocolV2RouteEntry[] =
+	[
+		validatedIncomingRoute<ActionHandlerArgs<ActionCreateLobby>>(
+			'lobby',
+			'create',
+			PROTOCOL_V2_SCHEMA_IDS.lobbyIntent,
+			'lobby.create',
+			validateCreateLobbyPayload,
+			() => createLobbyAction,
+		),
+		validatedIncomingRoute<ActionHandlerArgs<ActionJoinLobby>>(
+			'lobby',
+			'join',
+			PROTOCOL_V2_SCHEMA_IDS.lobbyIntent,
+			'lobby.join',
+			validateJoinLobbyPayload,
+			() => joinLobbyAction,
+		),
+		clientIncomingRoute(
+			'lobby',
+			'leave',
+			PROTOCOL_V2_SCHEMA_IDS.lobbyIntent,
+			() => leaveLobbyAction,
+		),
+		validatedIncomingRoute<ActionHandlerArgs<ActionKickPlayer>>(
+			'lobby',
+			'kick',
+			PROTOCOL_V2_SCHEMA_IDS.lobbyIntent,
+			'lobby.kick',
+			validatePlayerTargetPayload,
+			() => kickPlayerAction,
+		),
+		validatedIncomingRoute<ActionHandlerArgs<ActionMakePlayerHost>>(
+			'lobby',
+			'makeHost',
+			PROTOCOL_V2_SCHEMA_IDS.lobbyIntent,
+			'lobby.makeHost',
+			validatePlayerTargetPayload,
+			() => makePlayerHostAction,
+		),
+		validatedIncomingRoute<ActionHandlerArgs<ActionSetLobbyType>>(
+			'lobby',
+			'setType',
+			PROTOCOL_V2_SCHEMA_IDS.lobbyIntent,
+			'lobby.setType',
+			validateSetLobbyTypePayload,
+			() => setLobbyTypeAction,
+		),
+		validatedIncomingRoute<ActionHandlerArgs<ActionSetTeam>>(
+			'lobby',
+			'setTeam',
+			PROTOCOL_V2_SCHEMA_IDS.lobbyIntent,
+			'lobby.setTeam',
+			validateSetTeamPayload,
+			() => setTeamAction,
+		),
+		validatedIncomingRoute<ActionHandlerArgs<ActionSetTeamLock>>(
+			'lobby',
+			'setTeamLock',
+			PROTOCOL_V2_SCHEMA_IDS.lobbyIntent,
+			'lobby.setTeamLock',
+			validateSetTeamLockPayload,
+			() => setTeamLockAction,
+		),
+		clientIncomingRoute(
+			'lobby',
+			'ready',
+			PROTOCOL_V2_SCHEMA_IDS.lobbyIntent,
+			() => readyLobbyAction,
+		),
+		clientIncomingRoute(
+			'lobby',
+			'unready',
+			PROTOCOL_V2_SCHEMA_IDS.lobbyIntent,
+			() => unreadyLobbyAction,
+		),
+		clientIncomingRoute(
+			'lobby',
+			'requestSnapshot',
+			PROTOCOL_V2_SCHEMA_IDS.lobbyIntent,
+			() => lobbyInfoAction,
+		),
+	]

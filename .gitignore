@@ -1,0 +1,11 @@
+node_modules
+.env
+dist
+.vscode
+releases
+.vs
+logs
+local-server.*.log
+# Local optional admin keys
+admin_public.pem
+admin_private.pem

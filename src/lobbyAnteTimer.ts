@@ -1,0 +1,255 @@
+import type Lobby from './Lobby.js'
+import type { ActionPauseAnteTimer, ActionStartAnteTimer } from './actions.js'
+import type { LobbyClient } from './LobbyClient.js'
+
+export const normalizeLobbyAnteTimerValue = (time: unknown) =>
+	Math.max(0, Math.trunc(Number(time) || 0))
+
+export const normalizeLobbyAnteValue = (ante: unknown) => {
+	const value = Number(ante)
+	if (!Number.isFinite(value)) {
+		return null
+	}
+
+	return Math.trunc(value)
+}
+
+export class LobbyAnteTimerState {
+	time = 0
+	started = false
+	lockedForAnte = false
+	updatedAt: number | null = null
+	controllerId: string | null = null
+	controllerAnte: number | null = null
+	generation = 0
+	private expiryTimer: ReturnType<typeof setTimeout> | null = null
+	private readonly skipCountsByPlayerId = new Map<string, number>()
+	private readonly forgivenTimeoutsByPlayerId = new Map<string, number>()
+	private readonly forgivenTimeoutsByTeamId = new Map<number, number>()
+
+	private advanceGeneration = () => {
+		this.generation += 1
+		return this.generation
+	}
+
+	clearExpiryTimer = () => {
+		if (this.expiryTimer) {
+			clearTimeout(this.expiryTimer)
+			this.expiryTimer = null
+		}
+	}
+
+	scheduleExpiryTimer = (onExpire: (generation: number) => void) => {
+		this.clearExpiryTimer()
+		const timerState = this.getEffectiveState()
+		if (!timerState.timerStarted) {
+			return
+		}
+
+		const generation = this.generation
+		this.expiryTimer = setTimeout(() => {
+			this.expiryTimer = null
+			onExpire(generation)
+		}, timerState.time * 1000)
+		this.expiryTimer.unref?.()
+	}
+
+	getEffectiveState = () => {
+		const baseTime = normalizeLobbyAnteTimerValue(this.time)
+
+		if (!this.started) {
+			return {
+				time: baseTime,
+				timerStarted: false,
+			}
+		}
+
+		const updatedAt = this.updatedAt
+		if (typeof updatedAt !== 'number' || !Number.isFinite(updatedAt)) {
+			return {
+				time: baseTime,
+				timerStarted: true,
+			}
+		}
+
+		const elapsedSeconds = Math.max(
+			0,
+			Math.floor((Date.now() - updatedAt) / 1000),
+		)
+		return {
+			time: Math.max(0, baseTime - elapsedSeconds),
+			timerStarted: true,
+		}
+	}
+
+	reset = (time = 0) => {
+		this.clearExpiryTimer()
+		this.advanceGeneration()
+		this.time = normalizeLobbyAnteTimerValue(time)
+		this.started = false
+		this.lockedForAnte = false
+		this.updatedAt = null
+		this.controllerId = null
+		this.controllerAnte = null
+		this.skipCountsByPlayerId.clear()
+	}
+
+	setRunning = (time?: number) => {
+		this.clearExpiryTimer()
+		this.advanceGeneration()
+		const nextTime = time == null ? this.getEffectiveState().time : time
+		const normalizedTime = normalizeLobbyAnteTimerValue(nextTime)
+		this.time = normalizedTime
+		this.started = true
+		this.lockedForAnte = true
+		this.updatedAt = Date.now()
+		return normalizedTime
+	}
+
+	setPaused = (time?: number) => {
+		this.clearExpiryTimer()
+		this.advanceGeneration()
+		const nextTime = time == null ? this.getEffectiveState().time : time
+		const normalizedTime = normalizeLobbyAnteTimerValue(nextTime)
+		this.time = normalizedTime
+		this.started = false
+		this.updatedAt = null
+		this.lockedForAnte = true
+		return normalizedTime
+	}
+
+	shouldIncludeTime = () => this.lockedForAnte || this.started
+
+	addSkipCount = (playerId: string, amount: unknown) => {
+		if (this.lockedForAnte) {
+			return this.getSkipCount(playerId)
+		}
+
+		const normalizedAmount = normalizeLobbyAnteTimerValue(amount)
+		if (normalizedAmount <= 0) {
+			return this.getSkipCount(playerId)
+		}
+
+		const nextSkipCount = this.getSkipCount(playerId) + normalizedAmount
+		this.skipCountsByPlayerId.set(playerId, nextSkipCount)
+		return nextSkipCount
+	}
+
+	getSkipCount = (playerId: string) =>
+		this.skipCountsByPlayerId.get(playerId) ?? 0
+
+	clearForgiveness = () => {
+		this.forgivenTimeoutsByPlayerId.clear()
+		this.forgivenTimeoutsByTeamId.clear()
+	}
+
+	consumePlayerForgiveness = (playerId: string, limit: unknown) => {
+		const forgivenessLimit = normalizeLobbyAnteTimerValue(limit)
+		if (forgivenessLimit <= 0) {
+			return false
+		}
+
+		const used = this.forgivenTimeoutsByPlayerId.get(playerId) ?? 0
+		if (used >= forgivenessLimit) {
+			return false
+		}
+
+		this.forgivenTimeoutsByPlayerId.set(playerId, used + 1)
+		return true
+	}
+
+	consumeTeamForgiveness = (teamId: number, limit: unknown) => {
+		const forgivenessLimit = normalizeLobbyAnteTimerValue(limit)
+		if (forgivenessLimit <= 0) {
+			return false
+		}
+
+		const used = this.forgivenTimeoutsByTeamId.get(teamId) ?? 0
+		if (used >= forgivenessLimit) {
+			return false
+		}
+
+		this.forgivenTimeoutsByTeamId.set(teamId, used + 1)
+		return true
+	}
+}
+
+export const getEffectiveLobbyAnteTimerState = (lobby: Lobby) => {
+	return lobby.anteTimer.getEffectiveState()
+}
+
+export const resetLobbyAnteTimer = (
+	lobby: Lobby,
+	time = Number(lobby.options.timer_base_seconds) || 0,
+) => {
+	lobby.anteTimer.reset(time)
+}
+
+export const setLobbyAnteTimerRunning = (lobby: Lobby, time?: number) => {
+	return lobby.anteTimer.setRunning(time)
+}
+
+export const setLobbyAnteTimerPaused = (lobby: Lobby, time?: number) => {
+	return lobby.anteTimer.setPaused(time)
+}
+
+export const releaseLobbyAnteTimerController = (
+	lobby: Lobby,
+	controllerId: string,
+) => {
+	if (lobby.anteTimer.controllerId !== controllerId) {
+		return false
+	}
+
+	const wasStarted = lobby.anteTimer.started
+	if (wasStarted) {
+		setLobbyAnteTimerPaused(lobby)
+	}
+	lobby.anteTimer.controllerId = null
+	lobby.anteTimer.controllerAnte = null
+	return wasStarted
+}
+
+export const getLobbyAnteTimerStartTime = (
+	lobby: Lobby,
+	controller: LobbyClient,
+) => {
+	const baseTime = normalizeLobbyAnteTimerValue(lobby.options.timer_base_seconds)
+	const startTime =
+		lobby.options.ruleset === 'ruleset_mp_speedlatro'
+			? Math.max(0, baseTime - 3)
+			: baseTime
+	const increment = normalizeLobbyAnteTimerValue(
+		lobby.options.timer_increment_seconds,
+	)
+	return startTime + increment * lobby.anteTimer.getSkipCount(controller.id)
+}
+
+export const addLobbyAnteTimerSkipCount = (
+	lobby: Lobby,
+	playerId: string,
+	amount: unknown,
+) => lobby.anteTimer.addSkipCount(playerId, amount)
+
+export const resetLobbyAnteTimerForgiveness = (lobby: Lobby) => {
+	lobby.anteTimer.clearForgiveness()
+}
+
+export const shouldIncludeLobbyAnteTimerTime = (lobby: Lobby) =>
+	lobby.anteTimer.shouldIncludeTime()
+
+export const buildLobbyAnteTimerAction = (
+	lobby: Lobby,
+	options?: { includeTime?: boolean },
+): ActionStartAnteTimer | ActionPauseAnteTimer => {
+	const timerState = getEffectiveLobbyAnteTimerState(lobby)
+	const action = timerState.timerStarted ? 'startAnteTimer' : 'pauseAnteTimer'
+	if (options?.includeTime === false) {
+		return { action }
+	}
+
+	return {
+		action,
+		time: timerState.time,
+	}
+}
