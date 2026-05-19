@@ -1,5 +1,6 @@
 import type { AddressInfo } from 'node:net'
 import type { InsaneInt } from './InsaneInt.js'
+import type { LifeLossReason } from './actionServerMatch.js'
 import type Lobby from './Lobby.js'
 import type { ActionServerToClient, BlindKind, BlindRow } from './actions.js'
 import type { ProtocolV2Envelope } from './protocol/v2/index.js'
@@ -49,6 +50,7 @@ export interface ClientBlindReadyState {
 	readyBlindRow: BlindRow | null
 	readyBlindKind: BlindKind | null
 	readyBlindHandsLeft: number | null
+	activeBlindStarted: boolean
 }
 
 export interface ClientMatchPresenceState extends ClientBlindReadyState {
@@ -62,7 +64,7 @@ export interface ClientMatchPresenceState extends ClientBlindReadyState {
 	livesBlocker: boolean
 	location: string
 	isInMatch: boolean
-	loseLife(): void
+	loseLife(reason?: LifeLossReason): void
 	setLocation(location: string): void
 }
 

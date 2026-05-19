@@ -35,6 +35,13 @@ export const reconcileActiveMatchState = (
 		return 'no_change'
 	}
 
+	const allActivePlayersStartedBlind = remainingPlayers.every(
+		(player) => player.activeBlindStarted,
+	)
+	if (!allActivePlayersStartedBlind) {
+		return 'no_change'
+	}
+
 	if (!tryResolveActiveBlind(lobby)) {
 		return 'no_change'
 	}

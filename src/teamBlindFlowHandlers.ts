@@ -16,6 +16,7 @@ const endTeamCoopBlind = (teammates: ReturnType<typeof getLobbyActiveTeamPlayers
 	teammates.forEach((teammate) => {
 		teammate.firstReady = false
 		teammate.coopBlindActive = false
+		teammate.activeBlindStarted = false
 		sendMatchServerAction(teammate, { action: 'endPvP', lost })
 	})
 
@@ -100,11 +101,16 @@ export const handleTeamCoopBlindPlayHand = (
 	}
 
 	lobby.teamState.addResolvedCoopTeam(teamId)
-	const remainingLives = loseLobbyTeamLife(lobby, teamId)
+	const remainingLives = loseLobbyTeamLife(
+		lobby,
+		teamId,
+		'team_coop_blind_failed',
+	)
 	if (remainingLives <= 0) {
 		lobby.teamState.deleteBlindTarget(teamId)
 		for (const teammate of teammates) {
 			teammate.coopBlindActive = false
+			teammate.activeBlindStarted = false
 		}
 		resolveTeamsGameOver(lobby, teamId)
 		return true

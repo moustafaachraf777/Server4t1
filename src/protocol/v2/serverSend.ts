@@ -46,14 +46,11 @@ export {
 	sendTeamServerAction,
 } from './serverSend/team.js'
 import { TEAM_PROTOCOL_SERVER_ACTION_OWNERSHIP } from './serverSend/team.js'
-export {
-	type LegacyOnlyServerAction,
-	sendUtilityServerAction,
-} from './serverSend/utility.js'
 import {
 	type LegacyOnlyServerAction,
 	sendUtilityServerAction,
 } from './serverSend/utility.js'
+export { type LegacyOnlyServerAction, sendUtilityServerAction }
 
 const PROTOCOL_V2_SERVER_ACTION_FAMILY_GROUPS: readonly (readonly ProtocolServerActionOwnershipEntry[])[] =
 	[

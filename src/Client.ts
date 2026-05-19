@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { v4 as uuidv4 } from 'uuid'
 import { InsaneInt } from './InsaneInt.js'
+import type { LifeLossReason } from './actionServerMatch.js'
 import type Lobby from './Lobby.js'
 import type { BlindKind, BlindRow } from './actions.js'
 import { loseClientLife, setClientLocation } from './clientState.js'
@@ -40,6 +41,7 @@ class Client implements ServerClientState {
 	readyBlindRow: BlindRow | null = null
 	readyBlindKind: BlindKind | null = null
 	readyBlindHandsLeft: number | null = null
+	activeBlindStarted = false
 	lives = 0
 	score = new InsaneInt(0, 0, 0)
 	handsLeft = DEFAULT_HANDS_PER_ROUND
@@ -71,8 +73,8 @@ class Client implements ServerClientState {
 		this.lobby = lobby
 	}
 
-	loseLife = () => {
-		loseClientLife(this)
+	loseLife = (reason?: LifeLossReason) => {
+		loseClientLife(this, reason)
 	}
 }
 

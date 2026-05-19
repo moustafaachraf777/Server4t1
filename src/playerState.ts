@@ -17,6 +17,7 @@ export const preparePlayerForMatchStart = (player: LobbyClient) => {
 	clearPendingBlindReadyState(player)
 	player.firstReady = false
 	player.coopBlindActive = false
+	player.activeBlindStarted = false
 	player.setLocation('loc_selecting')
 }
 
@@ -26,6 +27,7 @@ export const clearPlayerMatchParticipation = (player: LobbyClient) => {
 	clearPendingBlindReadyState(player)
 	player.firstReady = false
 	player.coopBlindActive = false
+	player.activeBlindStarted = false
 }
 
 export const clearPlayerMatchRunStateForLobbyReturn = (
@@ -50,6 +52,7 @@ export const preparePlayerForFreshLobbyAttachment = (
 	player.furthestBlind = 0
 	player.money = 0
 	player.location = 'loc_selecting'
+	player.activeBlindStarted = false
 	player.isOwner = options.isOwner
 	player.isReadyLobby = false
 	player.isTeamLocked = false
@@ -84,4 +87,5 @@ export const preparePlayerForStartedBlind = (
 	player.score = new InsaneInt(0, 0, 0)
 	player.handsLeft = startedBlindHandsLeft
 	player.coopBlindActive = coopBlindActive
+	player.activeBlindStarted = true
 }

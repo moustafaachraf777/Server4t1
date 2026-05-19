@@ -1,9 +1,11 @@
 import type Client from '../../../Client.js'
+import type { LobbyOptionWireValue } from '../../../actions.js'
 import type { ProtocolV2Envelope } from '../messages/index.js'
 import { PROTOCOL_V2_ACTION_ROUTE_ENTRIES } from '../routeDescriptors.js'
 import type { ProtocolV2RouteDescriptor } from '../routeDescriptors.js'
 import { buildRouteLookupKey } from '../routeDescriptors/shared.js'
 import { sendSystemError } from '../serverSend/system.js'
+import { MAX_OPTION_STRING_LENGTH } from './limits.js'
 
 type IncomingProtocolV2RouteHandler = (
 	envelope: ProtocolV2Envelope,
@@ -75,6 +77,15 @@ export const hasBoolean = (
 	payload: Record<string, unknown>,
 	key: string,
 ) => typeof payload[key] === 'boolean'
+
+export const isLobbyOptionWireValue = (
+	value: unknown,
+): value is LobbyOptionWireValue | undefined =>
+	value === undefined ||
+	value === null ||
+	(typeof value === 'string' && value.length <= MAX_OPTION_STRING_LENGTH) ||
+	typeof value === 'number' ||
+	typeof value === 'boolean'
 
 export const routeWithValidatedArgs = <TPayload>(
 	routeName: string,

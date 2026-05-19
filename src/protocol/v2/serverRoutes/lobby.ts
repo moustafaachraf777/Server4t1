@@ -7,7 +7,6 @@ import type {
 	ActionSetLobbyType,
 	ActionSetTeam,
 	ActionSetTeamLock,
-	LobbyOptionWireValue,
 } from '../../../actions.js'
 import {
 	createLobbyAction,
@@ -30,7 +29,6 @@ import {
 	MAX_GAME_MODE_LENGTH,
 	MAX_LOBBY_CODE_LENGTH,
 	MAX_LOBBY_TYPE_LENGTH,
-	MAX_OPTION_STRING_LENGTH,
 	MAX_PLAYER_ID_LENGTH,
 } from './limits.js'
 import {
@@ -41,18 +39,10 @@ import {
 	hasNonEmptyStringWithinLength,
 	hasOptionalStringWithinLength,
 	hasStringWithinLength,
+	isLobbyOptionWireValue,
 	isRecordPayload,
 	validatedIncomingRoute,
 } from './shared.js'
-
-const isLobbyOptionWireValue = (
-	value: unknown,
-): value is LobbyOptionWireValue | undefined =>
-	value === undefined ||
-	value === null ||
-	(typeof value === 'string' && value.length <= MAX_OPTION_STRING_LENGTH) ||
-	typeof value === 'number' ||
-	typeof value === 'boolean'
 
 const hasOptionalLobbyOptions = (
 	payload: Record<string, unknown>,

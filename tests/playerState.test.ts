@@ -27,6 +27,7 @@ const dirtyMatchState = () => {
 	player.isReady = true
 	player.firstReady = true
 	player.coopBlindActive = true
+	player.activeBlindStarted = true
 	player.readyBlindRow = 'Boss'
 	player.readyBlindKind = 'pvp'
 	player.readyBlindHandsLeft = 6
@@ -55,6 +56,7 @@ test('preparePlayerForMatchStart resets match run state while preserving lobby i
 	assert.equal(player.isReady, false)
 	assert.equal(player.firstReady, false)
 	assert.equal(player.coopBlindActive, false)
+	assert.equal(player.activeBlindStarted, false)
 	assert.equal(player.readyBlindRow, null)
 	assert.equal(player.readyBlindKind, null)
 	assert.equal(player.readyBlindHandsLeft, null)
@@ -75,6 +77,7 @@ test('clearPlayerMatchParticipation clears only match participation and ready st
 	assert.equal(player.isReady, false)
 	assert.equal(player.firstReady, false)
 	assert.equal(player.coopBlindActive, false)
+	assert.equal(player.activeBlindStarted, false)
 	assert.equal(player.readyBlindRow, null)
 	assert.equal(player.readyBlindKind, null)
 	assert.equal(player.readyBlindHandsLeft, null)
@@ -98,6 +101,7 @@ test('clearPlayerMatchRunStateForLobbyReturn clears run values after leaving a m
 	assert.equal(player.isReady, false)
 	assert.equal(player.firstReady, false)
 	assert.equal(player.coopBlindActive, false)
+	assert.equal(player.activeBlindStarted, false)
 	assert.equal(player.readyBlindRow, null)
 	assert.equal(player.readyBlindKind, null)
 	assert.equal(player.readyBlindHandsLeft, null)
@@ -125,6 +129,7 @@ test('preparePlayerForFreshLobbyAttachment resets stale state and assigns lobby 
 	assert.equal(player.isReadyLobby, false)
 	assert.equal(player.isTeamLocked, false)
 	assert.equal(player.team, null)
+	assert.equal(player.activeBlindStarted, false)
 })
 
 test('preparePlayerForStartedBlind resets blind readiness and normalizes reported hands left', () => {
@@ -135,6 +140,7 @@ test('preparePlayerForStartedBlind resets blind readiness and normalizes reporte
 	assert.equal(player.score.toString(), '0')
 	assert.equal(player.handsLeft, 3)
 	assert.equal(player.coopBlindActive, true)
+	assert.equal(player.activeBlindStarted, true)
 	assert.equal(player.isReady, false)
 	assert.equal(player.readyBlindRow, null)
 	assert.equal(player.readyBlindKind, null)

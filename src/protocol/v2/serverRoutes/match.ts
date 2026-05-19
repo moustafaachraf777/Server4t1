@@ -8,7 +8,6 @@ import type {
 	ActionSetFurthestBlind,
 	ActionSetLocation,
 	ActionSkip,
-	LobbyOptionWireValue,
 } from '../../../actions.js'
 import { playHandAction } from '../../../blindFlowHandlers.js'
 import { parseFiniteInsaneInt } from '../../../InsaneInt.js'
@@ -45,7 +44,6 @@ import { PROTOCOL_V2_SCHEMA_IDS } from '../schemaIds.js'
 import {
 	MAX_BLIND_TARGET_LENGTH,
 	MAX_LOCATION_LENGTH,
-	MAX_OPTION_STRING_LENGTH,
 	MAX_SCORE_LENGTH,
 } from './limits.js'
 import {
@@ -55,6 +53,7 @@ import {
 	hasFiniteNumber,
 	hasOptionalFiniteNumber,
 	hasNonEmptyStringWithinLength,
+	isLobbyOptionWireValue,
 	isRecordPayload,
 	validatedIncomingRoute,
 } from './shared.js'
@@ -69,15 +68,6 @@ const isSkipBlindRow = (
 	value: unknown,
 ): value is ActionReadySkipBlind['blindRow'] =>
 	value === 'Small' || value === 'Big'
-
-const isLobbyOptionWireValue = (
-	value: unknown,
-): value is LobbyOptionWireValue | undefined =>
-	value === undefined ||
-	value === null ||
-	(typeof value === 'string' && value.length <= MAX_OPTION_STRING_LENGTH) ||
-	typeof value === 'number' ||
-	typeof value === 'boolean'
 
 const hasParseableScoreString = (
 	payload: Record<string, unknown>,

@@ -87,6 +87,43 @@ test('readyBlindAction starts PvP blind with client-reported hand counts', () =>
 	})
 })
 
+test('readyBlindAction starts a solo team normal blind without waiting for other teams or touching timer lives', () => {
+	const { lobby, sender, target, outsider } = createLobbyMatch('teams', true)
+	const thirdTeamPlayer = createRecordedClient()
+	attachFreshClientToLobby(lobby, thirdTeamPlayer)
+	thirdTeamPlayer.isInMatch = true
+
+	sender.team = 1
+	target.team = 2
+	outsider.team = 2
+	thirdTeamPlayer.team = 3
+	setTeamLivesForTest(lobby, 1, 4)
+	setTeamLivesForTest(lobby, 2, 4)
+	setTeamLivesForTest(lobby, 3, 4)
+	clearSent(sender, target, outsider, thirdTeamPlayer)
+
+	readyBlindAction({ blindRow: 'Small', blindKind: 'small' }, sender)
+
+	assert.equal(sender.isReady, false)
+	assert.equal(sender.readyBlindRow, null)
+	assert.equal(sender.readyBlindKind, null)
+	assert.equal(sender.coopBlindActive, true)
+	assert.equal(sender.activeBlindStarted, true)
+	assertEnvelopeCountByAction(sender, 'startBlind', 1)
+
+	for (const otherTeamPlayer of [target, outsider, thirdTeamPlayer]) {
+		assert.equal(otherTeamPlayer.isReady, false)
+		assert.equal(otherTeamPlayer.coopBlindActive, false)
+		assertNoEnvelopeByAction(otherTeamPlayer, 'startBlind')
+		assertNoEnvelopeByAction(otherTeamPlayer, 'playerInfo')
+	}
+	assert.equal(lobby.teamState.getLives(1), 4)
+	assert.equal(lobby.teamState.getLives(2), 4)
+	assert.equal(lobby.teamState.getLives(3), 4)
+	assert.equal(lobby.anteTimer.started, false)
+	assert.equal(lobby.anteTimer.controllerId, null)
+})
+
 test('readyBlindAction clears stale team life blockers before a team PvP blind starts', () => {
 	const { lobby, sender, target, outsider } = createLobbyMatch('teams', true)
 	const remainingOpponent = createRecordedClient()
@@ -202,6 +239,11 @@ test('playHandAction updates score and resolves PvP blind winners without ending
 	assert.equal(sender.handsLeft, 0)
 	assert.equal(target.lives, 3)
 	assert.equal(lobby.isInGame, true)
+	assertSinglePayloadIncludes(target, 'playerInfo', {
+		lives: 3,
+		lifeLossReason: 'pvp_result',
+		previousLives: 4,
+	})
 	assert.ok(
 		getEnvelopesByAction(target, 'enemyInfo').some(
 			(envelope) => envelope.payload.playerId === sender.id,
@@ -249,6 +291,55 @@ test('playHandAction preserves modded score notation in state and broadcasts', (
 	})
 	assertNoEnvelopeByAction(sender, 'endPvp')
 	assertNoEnvelopeByAction(target, 'endPvp')
+})
+
+test('playHandAction cannot resolve lives before players are started into a blind', () => {
+	const { lobby, sender, target, outsider } = createLobbyMatch('teams', true)
+	const secondOpponent = createRecordedClient()
+	const thirdTeamPlayer = createRecordedClient()
+	attachFreshClientToLobby(lobby, secondOpponent)
+	attachFreshClientToLobby(lobby, thirdTeamPlayer)
+
+	sender.team = 1
+	target.team = 2
+	outsider.team = 2
+	secondOpponent.team = 3
+	thirdTeamPlayer.team = 3
+
+	for (const player of [
+		sender,
+		target,
+		outsider,
+		secondOpponent,
+		thirdTeamPlayer,
+	]) {
+		player.isInMatch = true
+		player.activeBlindStarted = false
+		player.handsLeft = 0
+	}
+	for (const teamId of [1, 2, 3]) {
+		setTeamLivesForTest(lobby, teamId, 4)
+	}
+	clearSent(sender, target, outsider, secondOpponent, thirdTeamPlayer)
+
+	playHandAction({ score: '100', handsLeft: 3 }, sender)
+
+	assert.equal(sender.score.toString(), '100')
+	assert.equal(sender.handsLeft, 3)
+	assert.equal(lobby.teamState.getLives(1), 4)
+	assert.equal(lobby.teamState.getLives(2), 4)
+	assert.equal(lobby.teamState.getLives(3), 4)
+	for (const player of [
+		sender,
+		target,
+		outsider,
+		secondOpponent,
+		thirdTeamPlayer,
+	]) {
+		assertNoEnvelopeByAction(player, 'endPvp')
+		assertNoEnvelopeByAction(player, 'lose')
+		assertNoEnvelopeByAction(player, 'win')
+	}
 })
 
 test('playHandAction rejects malformed score notation without mutating match state', () => {
@@ -735,6 +826,36 @@ test('client failTimerAction remains scoped to Speedlatro ruleset timeouts', () 
 	assert.equal(sender.lives, 2)
 	assert.equal(target.lives, 3)
 	assert.equal(lobby.isInGame, true)
+	assertSinglePayloadIncludes(sender, 'playerInfo', {
+		lives: 2,
+		lifeLossReason: 'speedlatro_client_timeout',
+		previousLives: 3,
+	})
+})
+
+test('team Speedlatro timeout reports a Speedlatro life-loss reason', () => {
+	const { lobby, sender, target } = createLobbyMatch('teams', true)
+	lobby.options.ruleset = 'ruleset_mp_speedlatro'
+	sender.team = 1
+	target.team = 1
+	setTeamLivesForTest(lobby, 1, 3)
+	clearSent(sender, target)
+
+	failTimerAction(sender)
+
+	assert.equal(lobby.teamState.getLives(1), 2)
+	assertSinglePayloadIncludes(sender, 'playerInfo', {
+		lives: 2,
+		lifeLossReason: 'speedlatro_client_timeout',
+		previousLives: 3,
+		team: 1,
+	})
+	assertSinglePayloadIncludes(target, 'playerInfo', {
+		lives: 2,
+		lifeLossReason: 'speedlatro_client_timeout',
+		previousLives: 3,
+		team: 1,
+	})
 })
 
 test('server ante timer forgiveness is consumed before life loss', () => {

@@ -1,4 +1,5 @@
 import type Client from './Client.js'
+import type { LifeLossReason } from './actionServerMatch.js'
 import type { ActionEnemyLocation } from './actions.js'
 import type { LobbyClient } from './LobbyClient.js'
 import {
@@ -7,6 +8,15 @@ import {
 } from './lobbyBroadcasts.js'
 import { broadcastLobbyPlayerState } from './lobbyPlayerState/broadcasts.js'
 import { sendMatchServerAction } from './protocol/v2/index.js'
+
+const buildLifeLossPayload = (
+	previousLives: number,
+	nextLives: number,
+	reason?: LifeLossReason,
+) =>
+	reason && nextLives < previousLives
+		? { lifeLossReason: reason, previousLives }
+		: {}
 
 export const setClientLocation = (client: Client, location: string) => {
 	client.location = location
@@ -32,18 +42,26 @@ export const setClientLocation = (client: Client, location: string) => {
 	broadcastLobbyAction(lobby, action)
 }
 
-export const loseClientLife = (client: LobbyClient) => {
+export const loseClientLife = (
+	client: LobbyClient,
+	reason?: LifeLossReason,
+) => {
 	if (client.livesBlocker) {
 		return
 	}
 
-	client.lives = Math.max(0, client.lives - 1)
+	const previousLives = client.lives
+	client.lives = Math.max(0, previousLives - 1)
 	client.livesBlocker = true
 	sendMatchServerAction(client, {
 		action: 'playerInfo',
 		lives: client.lives,
+		...buildLifeLossPayload(previousLives, client.lives, reason),
 	})
 	if (client.lobby) {
-		broadcastLobbyPlayerState(client.lobby, client)
+		broadcastLobbyPlayerState(client.lobby, client, {
+			reason,
+			previousLives,
+		})
 	}
 }

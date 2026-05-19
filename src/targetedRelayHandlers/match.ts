@@ -4,6 +4,7 @@ import type {
 	ActionStartAnteTimer,
 } from '../actionServerMatch.js'
 import {
+	buildLobbyAnteTimerAction,
 	getLobbyAnteTimerStartTime,
 	normalizeLobbyAnteValue,
 	setLobbyAnteTimerPaused,
@@ -13,6 +14,7 @@ import { broadcastLobbyMatchAction } from '../lobbyBroadcasts.js'
 import { isHeadToHeadLobbyType } from '../lobbyTypes.js'
 import { getEnemies } from '../lobbyUtils.js'
 import { expireLobbyAnteTimer } from '../roundFailureHandlers.js'
+import { traceRuntimeEvent } from '../runtimeTrace.js'
 
 type AnteTimerMatchAction = ActionStartAnteTimer | ActionPauseAnteTimer
 
@@ -99,12 +101,24 @@ const canClientPauseGroupAnteTimer = (client: Client) => {
 
 export const startAnteTimerAction = (client: Client) => {
 	const [lobby] = getEnemies(client)
-	if (!lobby || lobby.options.timer !== true) return
+	if (!lobby || lobby.options.timer !== true) {
+		traceRuntimeEvent('ante_timer.start_ignored', {
+			playerId: client.id,
+			reason: lobby ? 'timer_disabled' : 'no_lobby',
+		})
+		return
+	}
 
 	if (
 		!isHeadToHeadLobbyType(lobby.lobbyType) &&
 		!canClientStartGroupAnteTimer(client)
 	) {
+		traceRuntimeEvent('ante_timer.start_ignored', {
+			lobbyCode: lobby.code,
+			lobbyType: lobby.lobbyType,
+			playerId: client.id,
+			reason: 'not_ready_or_not_controller',
+		})
 		return
 	}
 
@@ -112,6 +126,12 @@ export const startAnteTimerAction = (client: Client) => {
 		isHeadToHeadLobbyType(lobby.lobbyType) &&
 		!isClientReadyForAnteTimer(client)
 	) {
+		traceRuntimeEvent('ante_timer.start_ignored', {
+			lobbyCode: lobby.code,
+			lobbyType: lobby.lobbyType,
+			playerId: client.id,
+			reason: 'not_ready_for_pvp',
+		})
 		return
 	}
 
@@ -119,22 +139,41 @@ export const startAnteTimerAction = (client: Client) => {
 		? undefined
 		: getLobbyAnteTimerStartTime(lobby, client)
 	const normalizedTime = setLobbyAnteTimerRunning(lobby, initialSharedTime)
+	const action = buildLobbyAnteTimerAction(lobby)
 
-	sendAnteTimerAction(lobby, {
-		action: 'startAnteTimer',
+	traceRuntimeEvent('ante_timer.started', {
+		ante: client.ante,
+		controllerId: lobby.anteTimer.controllerId,
+		generation: lobby.anteTimer.generation,
+		lobbyCode: lobby.code,
+		lobbyType: lobby.lobbyType,
+		playerId: client.id,
 		time: normalizedTime,
 	})
+	sendAnteTimerAction(lobby, action)
 	scheduleAnteTimerExpiry(lobby)
 }
 
 export const pauseAnteTimerAction = (client: Client) => {
 	const [lobby] = getEnemies(client)
-	if (!lobby || lobby.options.timer !== true) return
+	if (!lobby || lobby.options.timer !== true) {
+		traceRuntimeEvent('ante_timer.pause_ignored', {
+			playerId: client.id,
+			reason: lobby ? 'timer_disabled' : 'no_lobby',
+		})
+		return
+	}
 
 	if (
 		!isHeadToHeadLobbyType(lobby.lobbyType) &&
 		!canClientPauseGroupAnteTimer(client)
 	) {
+		traceRuntimeEvent('ante_timer.pause_ignored', {
+			lobbyCode: lobby.code,
+			lobbyType: lobby.lobbyType,
+			playerId: client.id,
+			reason: 'not_controller',
+		})
 		return
 	}
 
@@ -142,13 +181,26 @@ export const pauseAnteTimerAction = (client: Client) => {
 		isHeadToHeadLobbyType(lobby.lobbyType) &&
 		!isClientReadyForAnteTimer(client)
 	) {
+		traceRuntimeEvent('ante_timer.pause_ignored', {
+			lobbyCode: lobby.code,
+			lobbyType: lobby.lobbyType,
+			playerId: client.id,
+			reason: 'not_ready_for_pvp',
+		})
 		return
 	}
 
 	const normalizedTime = setLobbyAnteTimerPaused(lobby)
+	const action = buildLobbyAnteTimerAction(lobby)
 
-	sendAnteTimerAction(lobby, {
-		action: 'pauseAnteTimer',
+	traceRuntimeEvent('ante_timer.paused', {
+		ante: client.ante,
+		controllerId: lobby.anteTimer.controllerId,
+		generation: lobby.anteTimer.generation,
+		lobbyCode: lobby.code,
+		lobbyType: lobby.lobbyType,
+		playerId: client.id,
 		time: normalizedTime,
 	})
+	sendAnteTimerAction(lobby, action)
 }

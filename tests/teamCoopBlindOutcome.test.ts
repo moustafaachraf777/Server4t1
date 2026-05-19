@@ -164,6 +164,12 @@ test('handleTeamCoopBlindPlayHand costs one team life and reports loss when all 
 	assert.equal(lobby.teamState.hasResolvedCoopTeam(1), true)
 	for (const teammate of [sender, target]) {
 		assert.equal(teammate.coopBlindActive, false)
+		assertSinglePayloadIncludes(teammate, 'playerInfo', {
+			lives: 1,
+			lifeLossReason: 'team_coop_blind_failed',
+			previousLives: 2,
+			team: 1,
+		})
 		assertSinglePayloadIncludes(teammate, 'endPvp', { lost: true })
 	}
 	assertNoEnvelopeByAction(outsider, 'win')

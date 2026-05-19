@@ -28,6 +28,7 @@ export interface SavedGameState {
 	team: number | null
 	isTeamLocked: boolean
 	coopBlindActive: boolean
+	activeBlindStarted: boolean
 	skipReadyBlindRow: LobbyClient['skipReadyBlindRow']
 	readyBlindRow: BlindRow | null
 	readyBlindKind: BlindKind | null

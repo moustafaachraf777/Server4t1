@@ -103,15 +103,19 @@ test('ante timer normalizes values and builds running/paused actions', () => {
 	assert.equal(normalizeLobbyAnteValue('bad'), null)
 
 	lobby.anteTimer.setRunning(19.8)
-	assert.deepEqual(buildLobbyAnteTimerAction(lobby), {
-		action: 'startAnteTimer',
-		time: 19,
-	})
+	const runningTimerAction = buildLobbyAnteTimerAction(lobby)
+	assert.equal(runningTimerAction.action, 'startAnteTimer')
+	assert.equal(runningTimerAction.time, 19)
+	assert.equal(typeof runningTimerAction.serverNow, 'number')
+	assert.equal(typeof runningTimerAction.deadlineAt, 'number')
+	assert.equal(runningTimerAction.timerGeneration, lobby.anteTimer.generation)
 	lobby.anteTimer.setPaused(7.4)
-	assert.deepEqual(buildLobbyAnteTimerAction(lobby), {
-		action: 'pauseAnteTimer',
-		time: 7,
-	})
+	const pausedTimerAction = buildLobbyAnteTimerAction(lobby)
+	assert.equal(pausedTimerAction.action, 'pauseAnteTimer')
+	assert.equal(pausedTimerAction.time, 7)
+	assert.equal(typeof pausedTimerAction.serverNow, 'number')
+	assert.equal(pausedTimerAction.deadlineAt, undefined)
+	assert.equal(pausedTimerAction.timerGeneration, lobby.anteTimer.generation)
 	assert.deepEqual(buildLobbyAnteTimerAction(lobby, { includeTime: false }), {
 		action: 'pauseAnteTimer',
 	})
@@ -176,7 +180,11 @@ test('startAnteTimerAction schedules server-owned expiry for unready players', a
 	assert.equal(sender.lives, 4)
 	assert.equal(target.lives, 3)
 	assertSinglePayloadIncludes(sender, 'pauseAnteTimer', { time: 0 })
-	assertSinglePayloadIncludes(target, 'playerInfo', { lives: 3 })
+	assertSinglePayloadIncludes(target, 'playerInfo', {
+		lives: 3,
+		lifeLossReason: 'ante_timer_expired',
+		previousLives: 4,
+	})
 })
 
 test('ante timer actions are ignored when the lobby timer option is disabled', () => {

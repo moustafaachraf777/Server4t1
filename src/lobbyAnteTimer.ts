@@ -82,6 +82,24 @@ export class LobbyAnteTimerState {
 		}
 	}
 
+	getSyncState = () => {
+		const serverNow = Date.now()
+		const timerState = this.getEffectiveState()
+		const baseTime = normalizeLobbyAnteTimerValue(this.time)
+		const deadlineAt = this.started
+			? typeof this.updatedAt === 'number' && Number.isFinite(this.updatedAt)
+				? this.updatedAt + baseTime * 1000
+				: serverNow + timerState.time * 1000
+			: undefined
+
+		return {
+			...timerState,
+			serverNow,
+			deadlineAt,
+			timerGeneration: this.generation,
+		}
+	}
+
 	reset = (time = 0) => {
 		this.clearExpiryTimer()
 		this.advanceGeneration()
@@ -178,6 +196,10 @@ export const getEffectiveLobbyAnteTimerState = (lobby: Lobby) => {
 	return lobby.anteTimer.getEffectiveState()
 }
 
+export const getLobbyAnteTimerSyncState = (lobby: Lobby) => {
+	return lobby.anteTimer.getSyncState()
+}
+
 export const resetLobbyAnteTimer = (
 	lobby: Lobby,
 	time = Number(lobby.options.timer_base_seconds) || 0,
@@ -242,7 +264,7 @@ export const buildLobbyAnteTimerAction = (
 	lobby: Lobby,
 	options?: { includeTime?: boolean },
 ): ActionStartAnteTimer | ActionPauseAnteTimer => {
-	const timerState = getEffectiveLobbyAnteTimerState(lobby)
+	const timerState = getLobbyAnteTimerSyncState(lobby)
 	const action = timerState.timerStarted ? 'startAnteTimer' : 'pauseAnteTimer'
 	if (options?.includeTime === false) {
 		return { action }
@@ -251,5 +273,8 @@ export const buildLobbyAnteTimerAction = (
 	return {
 		action,
 		time: timerState.time,
+		serverNow: timerState.serverNow,
+		deadlineAt: timerState.deadlineAt,
+		timerGeneration: timerState.timerGeneration,
 	}
 }

@@ -14,7 +14,7 @@ const loseTeamPvpLives = (
 
 	for (const loser of losers) {
 		const teamId = loser.team ?? 1
-		const remainingLives = loseLobbyTeamLife(lobby, teamId)
+		const remainingLives = loseLobbyTeamLife(lobby, teamId, 'pvp_result')
 		if (remainingLives <= 0) {
 			eliminatedTeamIds.add(teamId)
 		}
@@ -34,12 +34,15 @@ export const tryResolveActiveBlind = (lobby: Lobby) => {
 	}
 
 	const { winners, losers } = resolveBlindWinnersAndLosers(lobby, players)
+	for (const player of players) {
+		player.activeBlindStarted = false
+	}
 	const eliminatedTeamIds =
 		lobby.lobbyType === 'teams' ? loseTeamPvpLives(lobby, losers) : null
 
 	if (lobby.lobbyType !== 'teams') {
 		for (const loser of losers) {
-			loser.loseLife()
+			loser.loseLife('pvp_result')
 		}
 	}
 

@@ -1,4 +1,5 @@
 import type Lobby from '../Lobby.js'
+import type { LifeLossReason } from '../actionServerMatch.js'
 import type { LobbyClient } from '../LobbyClient.js'
 import {
 	buildLobbyAnteTimerAction,
@@ -16,6 +17,7 @@ import { getLobbyPlayerStateOverrides } from './shared.js'
 export const broadcastLobbyPlayerState = (
 	lobby: Lobby,
 	player: LobbyClient,
+	lifeLoss?: { reason?: LifeLossReason; previousLives?: number },
 ) => {
 	const extendedLobby = getLobbyPlayerStateOverrides(lobby)
 	if (typeof extendedLobby.broadcastPlayerState === 'function') {
@@ -27,7 +29,7 @@ export const broadcastLobbyPlayerState = (
 		return
 	}
 
-	const action = buildEnemyInfoAction(lobby, player)
+	const action = buildEnemyInfoAction(lobby, player, lifeLoss)
 
 	if (lobby.isInGame) {
 		broadcastLobbyMatchAction(lobby, action)
@@ -87,7 +89,11 @@ export const broadcastLobbyMatchPlayerStates = (
 	}
 }
 
-export const broadcastLobbyTeamState = (lobby: Lobby, teamId: number) => {
+export const broadcastLobbyTeamState = (
+	lobby: Lobby,
+	teamId: number,
+	lifeLoss?: { reason?: LifeLossReason; previousLives?: number },
+) => {
 	const extendedLobby = getLobbyPlayerStateOverrides(lobby)
 	if (typeof extendedLobby.broadcastTeamState === 'function') {
 		extendedLobby.broadcastTeamState(teamId)
@@ -95,6 +101,6 @@ export const broadcastLobbyTeamState = (lobby: Lobby, teamId: number) => {
 	}
 
 	for (const player of getLobbyActiveTeamPlayers(lobby, teamId)) {
-		broadcastLobbyPlayerState(lobby, player)
+		broadcastLobbyPlayerState(lobby, player, lifeLoss)
 	}
 }

@@ -12,6 +12,7 @@ import {
 	resolveSoloEliminations,
 	resolveTeamsGameOver,
 } from './matchGameOver.js'
+import { traceRuntimeEvent } from './runtimeTrace.js'
 
 type ActiveRoundFailureLobby = NonNullable<Client['lobby']>
 
@@ -38,7 +39,33 @@ const resolveTeamRoundFailure = (
 	client: Client,
 ) => {
 	const teamId = client.team ?? 1
-	const remainingLives = loseLobbyTeamLife(lobby, teamId)
+	const remainingLives = loseLobbyTeamLife(
+		lobby,
+		teamId,
+		'round_failed_death_on_round_loss',
+	)
+	if (remainingLives <= 0) {
+		resolveTeamsGameOver(lobby, teamId)
+	}
+}
+
+const resolveTeamSpeedlatroTimeout = (
+	lobby: ActiveRoundFailureLobby,
+	client: Client,
+) => {
+	const teamId = client.team ?? 1
+	const remainingLives = loseLobbyTeamLife(
+		lobby,
+		teamId,
+		'speedlatro_client_timeout',
+	)
+	traceRuntimeEvent('speedlatro.timeout_accepted', {
+		lobbyCode: lobby.code,
+		lobbyType: lobby.lobbyType,
+		playerId: client.id,
+		remainingLives,
+		teamId,
+	})
 	if (remainingLives <= 0) {
 		resolveTeamsGameOver(lobby, teamId)
 	}
@@ -59,7 +86,11 @@ const resolveTeamTimerFailure = (
 		return
 	}
 
-	const remainingLives = loseLobbyTeamLife(lobby, teamId)
+	const remainingLives = loseLobbyTeamLife(
+		lobby,
+		teamId,
+		'ante_timer_expired',
+	)
 	if (remainingLives <= 0) {
 		resolveTeamsGameOver(lobby, teamId)
 	}
@@ -74,7 +105,7 @@ const resolveSoloTimerFailure = (
 		return
 	}
 
-	loseClientLife(player)
+	loseClientLife(player, 'ante_timer_expired')
 }
 
 const normalizeTimerForgivenessLimit = (value: unknown) =>
@@ -85,18 +116,34 @@ const resolveClientReportedSpeedlatroTimeout = (
 	client: Client,
 ) => {
 	if (lobby.options.ruleset !== 'ruleset_mp_speedlatro') {
+		traceRuntimeEvent('speedlatro.timeout_ignored', {
+			lobbyCode: lobby.code,
+			playerId: client.id,
+			reason: 'ruleset_not_speedlatro',
+		})
 		return
 	}
 	if (isClientReadyForPvpBlind(client)) {
+		traceRuntimeEvent('speedlatro.timeout_ignored', {
+			lobbyCode: lobby.code,
+			playerId: client.id,
+			reason: 'ready_for_pvp',
+		})
 		return
 	}
 
 	if (lobby.lobbyType === 'teams') {
-		resolveTeamRoundFailure(lobby, client)
+		resolveTeamSpeedlatroTimeout(lobby, client)
 		return
 	}
 
-	loseClientLife(client)
+	loseClientLife(client, 'speedlatro_client_timeout')
+	traceRuntimeEvent('speedlatro.timeout_accepted', {
+		lobbyCode: lobby.code,
+		lobbyType: lobby.lobbyType,
+		playerId: client.id,
+		remainingLives: client.lives,
+	})
 	finalizeSoloRoundFailure(lobby)
 }
 
@@ -105,14 +152,29 @@ export const expireLobbyAnteTimer = (
 	expectedGeneration?: number,
 ) => {
 	if (expectedGeneration !== undefined && lobby.anteTimer.generation !== expectedGeneration) {
+		traceRuntimeEvent('ante_timer.expire_ignored', {
+			expectedGeneration,
+			generation: lobby.anteTimer.generation,
+			lobbyCode: lobby.code,
+			reason: 'stale_generation',
+		})
 		return false
 	}
 	if (!lobby.isInGame || lobby.options.timer !== true) {
+		traceRuntimeEvent('ante_timer.expire_ignored', {
+			lobbyCode: lobby.code,
+			reason: !lobby.isInGame ? 'lobby_not_in_game' : 'timer_disabled',
+		})
 		return false
 	}
 
 	const timerState = lobby.anteTimer.getEffectiveState()
 	if (!timerState.timerStarted || timerState.time > 0) {
+		traceRuntimeEvent('ante_timer.expire_ignored', {
+			lobbyCode: lobby.code,
+			reason: timerState.timerStarted ? 'time_remaining' : 'not_started',
+			time: timerState.time,
+		})
 		return false
 	}
 
@@ -123,6 +185,11 @@ export const expireLobbyAnteTimer = (
 		(player) => !isLobbyPlayerReadyForPvpBlind(player),
 	)
 	if (expiredPlayers.length === 0) {
+		traceRuntimeEvent('ante_timer.expired', {
+			expiredPlayers: 0,
+			lobbyCode: lobby.code,
+			lobbyType: lobby.lobbyType,
+		})
 		return true
 	}
 
@@ -136,6 +203,12 @@ export const expireLobbyAnteTimer = (
 		for (const teamId of expiredTeamIds) {
 			resolveTeamTimerFailure(lobby, teamId, forgivenessLimit)
 		}
+		traceRuntimeEvent('ante_timer.expired', {
+			expiredPlayers: expiredPlayers.length,
+			expiredTeams: expiredTeamIds.size,
+			lobbyCode: lobby.code,
+			lobbyType: lobby.lobbyType,
+		})
 		return true
 	}
 
@@ -143,6 +216,11 @@ export const expireLobbyAnteTimer = (
 		resolveSoloTimerFailure(lobby, player, forgivenessLimit)
 	}
 	finalizeSoloRoundFailure(lobby)
+	traceRuntimeEvent('ante_timer.expired', {
+		expiredPlayers: expiredPlayers.length,
+		lobbyCode: lobby.code,
+		lobbyType: lobby.lobbyType,
+	})
 	return true
 }
 
@@ -158,7 +236,7 @@ export const failRoundAction = (client: Client) => {
 	}
 
 	if (lobby.options.death_on_round_loss) {
-		loseClientLife(client)
+		loseClientLife(client, 'round_failed_death_on_round_loss')
 	}
 	finalizeSoloRoundFailure(lobby)
 }

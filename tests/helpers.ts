@@ -44,6 +44,7 @@ export const createLobbyMatch = (
 	const startingLives = GameModes.attrition.startingLives
 	for (const player of [sender, target, outsider]) {
 		player.isInMatch = true
+		player.activeBlindStarted = true
 		player.lives = startingLives
 	}
 	sender.team = 1

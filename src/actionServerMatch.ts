@@ -12,7 +12,19 @@ export type ActionTeamSkipBlind = {
 }
 export type ActionWinGame = { action: 'winGame' }
 export type ActionLoseGame = { action: 'loseGame' }
-export type ActionPlayerInfo = { action: 'playerInfo'; lives: number }
+export type LifeLossReason =
+	| 'pvp_result'
+	| 'round_failed_death_on_round_loss'
+	| 'team_coop_blind_failed'
+	| 'ante_timer_expired'
+	| 'speedlatro_client_timeout'
+export type ActionPlayerInfo = {
+	action: 'playerInfo'
+	lives: number
+	lifeLossReason?: LifeLossReason
+	previousLives?: number
+	team?: number
+}
 export type ActionEnemyInfo = {
 	action: 'enemyInfo'
 	playerId: string
@@ -23,6 +35,8 @@ export type ActionEnemyInfo = {
 	lives: number
 	team?: number
 	teamLives?: number
+	lifeLossReason?: LifeLossReason
+	previousLives?: number
 }
 export type ActionEndPvP = { action: 'endPvP'; lost: boolean }
 export type ActionEnemyLocation = {
@@ -32,8 +46,18 @@ export type ActionEnemyLocation = {
 	location: string
 }
 export type ActionSpeedrun = { action: 'speedrun' }
-export type ActionStartAnteTimer = { action: 'startAnteTimer'; time?: number }
-export type ActionPauseAnteTimer = { action: 'pauseAnteTimer'; time?: number }
+export type AnteTimerSyncFields = {
+	time?: number
+	serverNow?: number
+	deadlineAt?: number
+	timerGeneration?: number
+}
+export type ActionStartAnteTimer = {
+	action: 'startAnteTimer'
+} & AnteTimerSyncFields
+export type ActionPauseAnteTimer = {
+	action: 'pauseAnteTimer'
+} & AnteTimerSyncFields
 export type ActionMoneyUpdate = {
 	action: 'moneyUpdate'
 	money: number

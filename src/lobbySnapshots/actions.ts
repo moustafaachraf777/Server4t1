@@ -1,5 +1,6 @@
 import type Lobby from '../Lobby.js'
 import type { LobbyClient } from '../LobbyClient.js'
+import type { LifeLossReason } from '../actionServerMatch.js'
 import type {
 	ActionEnemyInfo,
 	ActionJoinedLobby,
@@ -57,6 +58,7 @@ export const buildLobbyInfoAction = (
 export const buildEnemyInfoAction = (
 	lobby: Lobby,
 	player: LobbyClient,
+	lifeLoss?: { reason?: LifeLossReason; previousLives?: number },
 ): ActionEnemyInfo => {
 	const teamId = player.team ?? 1
 	return {
@@ -75,5 +77,11 @@ export const buildEnemyInfoAction = (
 			lobby.lobbyType === 'teams'
 				? getLobbyTeamLives(lobby, teamId)
 				: undefined,
+		...(lifeLoss?.reason && (player.lives ?? 0) < (lifeLoss.previousLives ?? 0)
+			? {
+					lifeLossReason: lifeLoss.reason,
+					previousLives: lifeLoss.previousLives,
+				}
+			: {}),
 	}
 }

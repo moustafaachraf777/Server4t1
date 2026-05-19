@@ -33,6 +33,7 @@ export const buildSavedGameState = (client: LobbyClient): SavedGameState => ({
 	team: client.team,
 	isTeamLocked: client.isTeamLocked,
 	coopBlindActive: client.coopBlindActive,
+	activeBlindStarted: client.activeBlindStarted,
 	skipReadyBlindRow: null,
 	readyBlindRow: null,
 	readyBlindKind: null,
@@ -64,6 +65,7 @@ export const restoreSavedGameState = (
 	client.team = savedState.team
 	client.isTeamLocked = savedState.isTeamLocked
 	client.coopBlindActive = savedState.coopBlindActive
+	client.activeBlindStarted = savedState.activeBlindStarted
 	client.skipReadyBlindRow = savedState.skipReadyBlindRow
 	client.readyBlindRow = savedState.readyBlindRow
 	client.readyBlindKind = savedState.readyBlindKind
