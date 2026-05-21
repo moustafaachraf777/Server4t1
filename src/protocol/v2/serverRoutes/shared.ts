@@ -87,7 +87,7 @@ export const isLobbyOptionWireValue = (
 	typeof value === 'number' ||
 	typeof value === 'boolean'
 
-export const routeWithValidatedArgs = <TPayload>(
+const routeWithValidatedArgs = <TPayload>(
 	routeName: string,
 	validatePayload: ProtocolPayloadValidator<TPayload>,
 	getHandler: () => (actionArgs: TPayload, client: Client) => void,
@@ -103,7 +103,7 @@ export const routeWithValidatedArgs = <TPayload>(
 	}
 }
 
-export const routeWithClient = (
+const routeWithClient = (
 	getHandler: () => (client: Client) => void,
 ): IncomingProtocolV2RouteHandler => {
 	return (_envelope, _descriptor, client) => {
@@ -111,7 +111,7 @@ export const routeWithClient = (
 	}
 }
 
-export const incomingRoute = (
+const incomingRoute = (
 	family: ProtocolV2RouteDescriptor['family'],
 	action: ProtocolV2RouteDescriptor['action'],
 	schemaId: ProtocolV2RouteDescriptor['schemaId'],
@@ -152,7 +152,7 @@ export const clientIncomingRoute = (
 const buildIncomingRouteLookupKey = (entry: IncomingProtocolV2RouteEntry) =>
 	buildRouteLookupKey(entry.family, entry.action, entry.schemaId)
 
-export const assertUniqueIncomingRouteOwnership = <
+const assertUniqueIncomingRouteOwnership = <
 	TEntry extends IncomingProtocolV2RouteEntry,
 >(
 	entries: readonly TEntry[],

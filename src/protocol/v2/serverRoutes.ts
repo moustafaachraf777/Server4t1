@@ -29,10 +29,10 @@ export const PROTOCOL_V2_INCOMING_ROUTE_ENTRIES = assertIncomingRouteCoverage(
 	PROTOCOL_V2_INCOMING_ROUTE_ENTRY_FAMILIES.flat(),
 ) as readonly IncomingProtocolV2RouteEntry[]
 
-export const PROTOCOL_V2_INCOMING_ROUTE_HANDLERS_BY_ROUTE =
+const PROTOCOL_V2_INCOMING_ROUTE_HANDLERS_BY_ROUTE =
 	buildIncomingRouteLookup(PROTOCOL_V2_INCOMING_ROUTE_ENTRIES)
 
-export const findIncomingProtocolV2RouteHandler = (
+const findIncomingProtocolV2RouteHandler = (
 	descriptor: Pick<ProtocolV2RouteDescriptor, 'family' | 'action' | 'schemaId'>,
 ) =>
 	PROTOCOL_V2_INCOMING_ROUTE_HANDLERS_BY_ROUTE[

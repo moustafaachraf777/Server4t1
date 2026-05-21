@@ -24,7 +24,7 @@ type ProtocolV2ValidationFailure = {
 	reason: string
 }
 
-export type ProtocolV2EnvelopeValidationResult =
+type ProtocolV2EnvelopeValidationResult =
 	| ProtocolV2ValidationSuccess
 	| ProtocolV2ValidationFailure
 

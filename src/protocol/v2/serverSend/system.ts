@@ -1,21 +1,12 @@
-import type {
-	ActionConnected,
-	ActionError,
-	ActionRequestVersion,
-} from '../../../actions.js'
 import {
 	type ProtocolServerActionOwnershipEntry,
 	type ProtocolV2CapableClient,
-	protocolServerActionOwnership,
+	protocolServerFamilyOwnership,
 	sendProtocolServerAction,
 } from './shared.js'
 
 export const SYSTEM_PROTOCOL_SERVER_ACTION_OWNERSHIP: readonly ProtocolServerActionOwnershipEntry[] =
-	[
-		protocolServerActionOwnership('connected', 'system'),
-		protocolServerActionOwnership('error', 'system'),
-		protocolServerActionOwnership('version', 'system'),
-	]
+	protocolServerFamilyOwnership('system', ['connected', 'error', 'version'])
 
 export const sendSystemConnected = (client: ProtocolV2CapableClient) => {
 	sendProtocolServerAction(client, { action: 'connected' })
@@ -34,8 +25,3 @@ export const sendSystemError = (
 export const sendSystemRequestVersion = (client: ProtocolV2CapableClient) => {
 	sendProtocolServerAction(client, { action: 'version' })
 }
-
-export type SystemProtocolServerAction =
-	| ActionConnected
-	| ActionError
-	| ActionRequestVersion

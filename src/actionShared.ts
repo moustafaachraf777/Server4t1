@@ -9,7 +9,6 @@ export type LobbyOptionsWirePayload = {
 	gamemode?: string
 	[key: string]: LobbyOptionWireValue | undefined
 }
-export type LobbyOptionsPayload = LobbyOptionsWirePayload
 
 /** TCP wire payload for lobby players; the Lua client maps these camelCase keys into snake_case runtime state. */
 export type LobbyPlayerWirePayload = {
@@ -27,7 +26,6 @@ export type LobbyPlayerWirePayload = {
 	isInMatch: boolean
 	isDisconnected?: boolean
 }
-export type PlayerInfo = LobbyPlayerWirePayload
 
 export type LobbyNemesisAssignmentWirePayload = {
 	playerId: string

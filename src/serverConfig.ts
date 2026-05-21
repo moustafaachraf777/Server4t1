@@ -12,7 +12,7 @@ export interface ServerEnvironment {
 	RAILWAY_TCP_PROXY_PORT?: string
 }
 
-export interface ServerConfig {
+interface ServerConfig {
 	adminPort: number
 	explicitGameplayPort?: number
 	gameplayPort: number
@@ -39,12 +39,12 @@ export const parseOptionalPort = (
 		: undefined
 }
 
-export const parsePort = (
+const parsePort = (
 	value: string | undefined,
 	fallback: number,
 ): number => parseOptionalPort(value) ?? fallback
 
-export const parseHost = (
+const parseHost = (
 	value: string | undefined,
 	fallback: string,
 ): string => {
@@ -55,7 +55,7 @@ export const parseHost = (
 export const isLoopbackHost = (host: string): boolean =>
 	host === '127.0.0.1' || host === 'localhost' || host === '::1'
 
-export const isRailwayEnvironment = (env: ServerEnvironment): boolean =>
+const isRailwayEnvironment = (env: ServerEnvironment): boolean =>
 	Boolean(
 		env.RAILWAY_ENVIRONMENT_ID ||
 			env.RAILWAY_SERVICE_ID ||

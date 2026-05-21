@@ -34,7 +34,7 @@ test('syncMoneyAction stores the client-reported finite whole-dollar balance', (
 	assert.equal(client.money, 12)
 })
 
-test('sendTeamMoneyAction uses reported client money instead of previous server balance', () => {
+test('sendTeamMoneyAction routes transfer deltas without authoring target money', () => {
 	const { sender, target } = createLobbyMatch()
 	sender.money = 0
 	target.money = 2
@@ -45,15 +45,13 @@ test('sendTeamMoneyAction uses reported client money instead of previous server 
 	)
 
 	assert.equal(sender.money, 1)
-	assert.equal(target.money, 10)
+	assert.equal(target.money, 2)
 
 	assertSinglePayloadEquals(sender, 'moneyUpdate', {
-		money: 1,
 		delta: -8,
 		sourcePlayerId: target.id,
 	})
 	assertSinglePayloadEquals(target, 'moneyUpdate', {
-		money: 10,
 		delta: 8,
 		sourcePlayerId: sender.id,
 	})
@@ -216,14 +214,12 @@ test('protocol v2 sendTeamMoney route accepts valid payloads', () => {
 	)
 
 	assert.equal(sender.money, 1)
-	assert.equal(target.money, 3)
+	assert.equal(target.money, 0)
 	assertSinglePayloadEquals(sender, 'moneyUpdate', {
-		money: 1,
 		delta: -3,
 		sourcePlayerId: target.id,
 	})
 	assertSinglePayloadEquals(target, 'moneyUpdate', {
-		money: 3,
 		delta: 3,
 		sourcePlayerId: sender.id,
 	})

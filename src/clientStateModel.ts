@@ -18,9 +18,7 @@ export interface ClientProtocolSender {
 	sendProtocolV2: SendProtocolV2Fn
 }
 
-export interface ClientConnectionState
-	extends ClientIdentityState,
-		ClientProtocolSender {
+interface ClientConnectionState extends ClientIdentityState, ClientProtocolSender {
 	address: ClientAddress
 }
 
@@ -42,7 +40,7 @@ export interface ClientLobbyPresenceState {
 	setLobby(lobby: Lobby | null): void
 }
 
-export interface ClientBlindReadyState {
+interface ClientBlindReadyState {
 	isReady: boolean
 	firstReady: boolean
 	coopBlindActive: boolean

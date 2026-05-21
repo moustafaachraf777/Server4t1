@@ -4,7 +4,7 @@ import { Lobbies } from '../lobbyRegistry.js'
 import { getLobbyPlayers } from '../lobbyRosterState.js'
 import { sendServerAction } from '../protocol/v2/index.js'
 
-export type AdminMessageAction = Extract<
+type AdminMessageAction = Extract<
 	ActionServerToClient,
 	{ action: 'error' }
 >

@@ -5,15 +5,12 @@ import type {
 import {
 	type ProtocolServerActionOwnershipEntry,
 	type ProtocolV2CapableClient,
-	protocolServerActionOwnership,
+	protocolServerFamilyOwnership,
 	sendProtocolServerAction,
 } from './shared.js'
 
 export const TEAM_PROTOCOL_SERVER_ACTION_OWNERSHIP: readonly ProtocolServerActionOwnershipEntry[] =
-	[
-		protocolServerActionOwnership('moneyUpdate', 'team'),
-		protocolServerActionOwnership('teamSkipBlind', 'team'),
-	]
+	protocolServerFamilyOwnership('team', ['moneyUpdate', 'teamSkipBlind'])
 
 export type TeamProtocolServerAction = ActionMoneyUpdate | ActionTeamSkipBlind
 

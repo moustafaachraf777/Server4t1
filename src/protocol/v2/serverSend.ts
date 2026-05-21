@@ -33,7 +33,6 @@ export {
 	sendSystemConnected,
 	sendSystemError,
 	sendSystemRequestVersion,
-	type SystemProtocolServerAction,
 } from './serverSend/system.js'
 import { SYSTEM_PROTOCOL_SERVER_ACTION_OWNERSHIP } from './serverSend/system.js'
 export {

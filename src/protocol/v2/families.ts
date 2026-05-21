@@ -12,7 +12,7 @@ export const PROTOCOL_V2_FAMILIES = [
 
 export type ProtocolV2Family = (typeof PROTOCOL_V2_FAMILIES)[number]
 
-export const PROTOCOL_V2_DIRECTIONS = [
+const PROTOCOL_V2_DIRECTIONS = [
 	'client_to_server',
 	'server_to_client',
 	'bidirectional',
@@ -20,11 +20,11 @@ export const PROTOCOL_V2_DIRECTIONS = [
 
 export type ProtocolV2Direction = (typeof PROTOCOL_V2_DIRECTIONS)[number]
 
-export const PROTOCOL_V2_AUTHORITIES = ['client', 'server', 'shared'] as const
+const PROTOCOL_V2_AUTHORITIES = ['client', 'server', 'shared'] as const
 
 export type ProtocolV2Authority = (typeof PROTOCOL_V2_AUTHORITIES)[number]
 
-export const PROTOCOL_V2_REPLAY_POLICIES = [
+const PROTOCOL_V2_REPLAY_POLICIES = [
 	'never',
 	'event',
 	'snapshot',
@@ -34,7 +34,7 @@ export const PROTOCOL_V2_REPLAY_POLICIES = [
 export type ProtocolV2ReplayPolicy =
 	(typeof PROTOCOL_V2_REPLAY_POLICIES)[number]
 
-export const PROTOCOL_V2_PERSISTENCE_POLICIES = [
+const PROTOCOL_V2_PERSISTENCE_POLICIES = [
 	'none',
 	'session',
 	'resume',

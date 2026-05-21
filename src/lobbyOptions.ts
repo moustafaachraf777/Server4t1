@@ -47,15 +47,15 @@ type LobbyOptionContract = {
 
 const LOBBY_OPTION_CONTRACT = contractData as LobbyOptionContract
 
-export const BOOLEAN_LOBBY_OPTION_KEYS = new Set<string>(
+const BOOLEAN_LOBBY_OPTION_KEYS = new Set<string>(
 	LOBBY_OPTION_CONTRACT.booleanKeys,
 )
 
-export const NUMERIC_LOBBY_OPTION_KEYS = new Set<string>(
+const NUMERIC_LOBBY_OPTION_KEYS = new Set<string>(
 	LOBBY_OPTION_CONTRACT.numericKeys,
 )
 
-export const STRING_LOBBY_OPTION_KEYS = new Set<string>(
+const STRING_LOBBY_OPTION_KEYS = new Set<string>(
 	LOBBY_OPTION_CONTRACT.stringKeys,
 )
 

@@ -13,23 +13,23 @@ import type {
 import {
 	type ProtocolServerActionOwnershipEntry,
 	type ProtocolV2CapableClient,
-	protocolServerActionOwnership,
+	protocolServerFamilyOwnership,
 	sendProtocolServerAction,
 } from './shared.js'
 
 export const LOBBY_PROTOCOL_SERVER_ACTION_OWNERSHIP: readonly ProtocolServerActionOwnershipEntry[] =
-	[
-		protocolServerActionOwnership('joinedLobby', 'lobby'),
-		protocolServerActionOwnership('rejoinedLobby', 'lobby'),
-		protocolServerActionOwnership('lobbyInfo', 'lobby'),
-		protocolServerActionOwnership('lobbyOptions', 'lobby'),
-		protocolServerActionOwnership('lobbyPlayerTeam', 'lobby'),
-		protocolServerActionOwnership('lobbyNemesisAssignments', 'lobby'),
-		protocolServerActionOwnership('kickedFromLobby', 'lobby'),
-		protocolServerActionOwnership('enemyDisconnected', 'lobby'),
-		protocolServerActionOwnership('enemyReconnected', 'lobby'),
-		protocolServerActionOwnership('handyMPExtensionLobbyEnabled', 'lobby'),
-	]
+	protocolServerFamilyOwnership('lobby', [
+		'joinedLobby',
+		'rejoinedLobby',
+		'lobbyInfo',
+		'lobbyOptions',
+		'lobbyPlayerTeam',
+		'lobbyNemesisAssignments',
+		'kickedFromLobby',
+		'enemyDisconnected',
+		'enemyReconnected',
+		'handyMPExtensionLobbyEnabled',
+	])
 
 export type LobbyProtocolServerAction =
 	| ActionJoinedLobby

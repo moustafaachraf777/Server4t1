@@ -10,7 +10,7 @@ import {
 import { getLobbyActiveTeamPlayers, getLobbyTeamLives } from './queries.js'
 import { getLobbyPlayerStateOverrides } from './shared.js'
 
-export const setLobbyTeamLives = (
+const setLobbyTeamLives = (
 	lobby: Lobby,
 	teamId: number,
 	lives: number,

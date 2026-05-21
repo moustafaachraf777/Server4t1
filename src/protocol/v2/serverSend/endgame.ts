@@ -11,21 +11,21 @@ import type {
 import {
 	type ProtocolServerActionOwnershipEntry,
 	type ProtocolV2CapableClient,
-	protocolServerActionOwnership,
+	protocolServerFamilyOwnership,
 	sendProtocolServerAction,
 } from './shared.js'
 
 export const ENDGAME_PROTOCOL_SERVER_ACTION_OWNERSHIP: readonly ProtocolServerActionOwnershipEntry[] =
-	[
-		protocolServerActionOwnership('winGame', 'endgame'),
-		protocolServerActionOwnership('loseGame', 'endgame'),
-		protocolServerActionOwnership('getEndGameJokers', 'endgame'),
-		protocolServerActionOwnership('receiveEndGameJokers', 'endgame'),
-		protocolServerActionOwnership('getNemesisDeck', 'endgame'),
-		protocolServerActionOwnership('receiveNemesisDeck', 'endgame'),
-		protocolServerActionOwnership('endGameStatsRequested', 'endgame'),
-		protocolServerActionOwnership('nemesisEndGameStats', 'endgame'),
-	]
+	protocolServerFamilyOwnership('endgame', [
+		'winGame',
+		'loseGame',
+		'getEndGameJokers',
+		'receiveEndGameJokers',
+		'getNemesisDeck',
+		'receiveNemesisDeck',
+		'endGameStatsRequested',
+		'nemesisEndGameStats',
+	])
 
 export type EndgameProtocolServerAction =
 	| ActionWinGame

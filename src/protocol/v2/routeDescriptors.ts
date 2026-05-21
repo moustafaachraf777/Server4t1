@@ -34,23 +34,23 @@ export const PROTOCOL_V2_ACTION_ROUTE_ENTRIES = assertUniqueRouteOwnership(
 	PROTOCOL_V2_ROUTE_ENTRY_FAMILIES.flat(),
 ) as readonly ActionRouteEntry[]
 
-export const PROTOCOL_V2_CLIENT_DESCRIPTOR_BY_ACTION = buildActionLookup(
+const PROTOCOL_V2_CLIENT_DESCRIPTOR_BY_ACTION = buildActionLookup(
 	PROTOCOL_V2_ACTION_ROUTE_ENTRIES,
 	'client_to_server',
 )
 
-export const PROTOCOL_V2_SERVER_DESCRIPTOR_BY_ACTION = buildActionLookup(
+const PROTOCOL_V2_SERVER_DESCRIPTOR_BY_ACTION = buildActionLookup(
 	PROTOCOL_V2_ACTION_ROUTE_ENTRIES,
 	'server_to_client',
 )
 
-export const PROTOCOL_V2_CLIENT_DESCRIPTOR_BY_ROUTE =
+const PROTOCOL_V2_CLIENT_DESCRIPTOR_BY_ROUTE =
 	buildProtocolDescriptorLookup(
 		PROTOCOL_V2_ACTION_ROUTE_ENTRIES,
 		'client_to_server',
 	)
 
-export const PROTOCOL_V2_SERVER_DESCRIPTOR_BY_ROUTE =
+const PROTOCOL_V2_SERVER_DESCRIPTOR_BY_ROUTE =
 	buildProtocolDescriptorLookup(
 		PROTOCOL_V2_ACTION_ROUTE_ENTRIES,
 		'server_to_client',

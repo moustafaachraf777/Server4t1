@@ -1,25 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { traceRuntimeEvent } from '../src/runtimeTrace.js'
-
-const withRuntimeTraceEnv = (value: string | undefined, action: () => void) => {
-	const previousValue = process.env.MP_RUNTIME_TRACE
-	if (value === undefined) {
-		delete process.env.MP_RUNTIME_TRACE
-	} else {
-		process.env.MP_RUNTIME_TRACE = value
-	}
-
-	try {
-		action()
-	} finally {
-		if (previousValue === undefined) {
-			delete process.env.MP_RUNTIME_TRACE
-		} else {
-			process.env.MP_RUNTIME_TRACE = previousValue
-		}
-	}
-}
+import { withTemporaryEnv } from './helpers.js'
 
 const captureConsoleLog = (action: () => void) => {
 	const originalConsoleLog = console.log
@@ -40,7 +22,7 @@ const captureConsoleLog = (action: () => void) => {
 test('traceRuntimeEvent is quiet unless runtime tracing is explicitly enabled', () => {
 	for (const value of [undefined, '0', 'true']) {
 		const logs = captureConsoleLog(() => {
-			withRuntimeTraceEnv(value, () => {
+			withTemporaryEnv('MP_RUNTIME_TRACE', value, () => {
 				traceRuntimeEvent('team_money.sync', { playerId: 'p1' })
 			})
 		})
@@ -51,7 +33,7 @@ test('traceRuntimeEvent is quiet unless runtime tracing is explicitly enabled', 
 
 test('traceRuntimeEvent writes stable sorted field output when enabled', () => {
 	const logs = captureConsoleLog(() => {
-		withRuntimeTraceEnv('1', () => {
+		withTemporaryEnv('MP_RUNTIME_TRACE', '1', () => {
 			traceRuntimeEvent('team_money.send_applied', {
 				playerId: 'p1',
 				amount: 3,
@@ -69,7 +51,7 @@ test('traceRuntimeEvent writes stable sorted field output when enabled', () => {
 
 test('traceRuntimeEvent formats non-primitive values without dumping payloads', () => {
 	const logs = captureConsoleLog(() => {
-		withRuntimeTraceEnv('1', () => {
+		withTemporaryEnv('MP_RUNTIME_TRACE', '1', () => {
 			traceRuntimeEvent('end_game.response_received', {
 				nullValue: null,
 				objectValue: { nested: true },

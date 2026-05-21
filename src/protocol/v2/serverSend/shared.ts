@@ -22,13 +22,21 @@ export type {
 	ProtocolV2CapableClient,
 }
 
-export const protocolServerActionOwnership = (
+const protocolServerActionOwnership = (
 	actionName: ProtocolServerActionOwnershipEntry['actionName'],
 	family: ProtocolServerActionOwnershipEntry['family'],
 ): ProtocolServerActionOwnershipEntry => ({
 	actionName,
 	family,
 })
+
+export const protocolServerFamilyOwnership = (
+	family: ProtocolServerActionOwnershipEntry['family'],
+	actionNames: readonly ProtocolServerActionOwnershipEntry['actionName'][],
+): readonly ProtocolServerActionOwnershipEntry[] =>
+	actionNames.map((actionName) =>
+		protocolServerActionOwnership(actionName, family),
+	)
 
 export const sendProtocolServerAction = (
 	client: ProtocolV2CapableClient,

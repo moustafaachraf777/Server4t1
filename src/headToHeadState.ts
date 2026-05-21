@@ -3,7 +3,7 @@ import type { LobbyClient } from './LobbyClient.js'
 import { getLobbyPlayerCount, getLobbyPlayers } from './lobbyRosterState.js'
 import { isHeadToHeadLobbyType } from './lobbyTypes.js'
 
-export type HeadToHeadState = {
+type HeadToHeadState = {
 	lobby: NonNullable<Client['lobby']>
 	owner: LobbyClient
 	challenger: LobbyClient

@@ -40,7 +40,7 @@ const EXPECTED_SOCKET_DISCONNECT_CODES = new Set([
 	'EPIPE',
 ])
 
-export const isExpectedSocketDisconnectError = (
+const isExpectedSocketDisconnectError = (
 	error?: SocketConnectionError,
 ) => {
 	return !!error?.code && EXPECTED_SOCKET_DISCONNECT_CODES.has(error.code)

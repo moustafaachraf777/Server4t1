@@ -12,11 +12,9 @@ export type {
 	GameMode,
 	LobbyNemesisAssignmentWirePayload,
 	LobbyOptionsWirePayload,
-	LobbyOptionsPayload,
 	LobbyOptionWireValue,
 	LobbyPlayerWirePayload,
 	LobbyType,
-	PlayerInfo,
 } from './actionShared.js'
 
 export type {

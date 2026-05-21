@@ -17,10 +17,7 @@ import {
 	unreadyLobbyAction,
 	usernameAction,
 } from '../src/lobbySessionHandlers.js'
-import {
-	deleteLobbyDisconnectedSlot,
-	getLobbyDisconnectedSlot,
-} from '../src/lobbyReconnectState.js'
+import { getLobbyDisconnectedSlot } from '../src/lobbyReconnectState.js'
 import { RECONNECT_GRACE_PERIOD } from '../src/lobbyReconnect/shared.js'
 import { getLobbyByCode } from '../src/lobbyRegistry.js'
 import {
@@ -36,32 +33,13 @@ import {
 	assertSinglePayloadIncludes,
 	assertSystemError,
 	clearSent,
+	clearReservedReconnectSlot,
 	createLobbyMatch,
 	createRecordedClient,
 	getLatestSnapshotPlayerPayload,
 	type RecordedClient,
+	withMutedConsoleLog,
 } from './helpers.js'
-
-const withMutedConsoleLog = (action: () => void) => {
-	const originalLog = console.log
-	console.log = () => {}
-	try {
-		action()
-	} finally {
-		console.log = originalLog
-	}
-}
-
-const clearReservedReconnectSlot = (
-	lobby: NonNullable<ReturnType<typeof createLobbyMatch>['lobby']>,
-	playerId: string,
-) => {
-	const slot = getLobbyDisconnectedSlot(lobby, playerId)
-	if (slot) {
-		clearTimeout(slot.timer)
-		deleteLobbyDisconnectedSlot(lobby, playerId)
-	}
-}
 
 test('createLobbyAction creates host lobby state and sends initial joined snapshot', () => {
 	const host = createRecordedClient()

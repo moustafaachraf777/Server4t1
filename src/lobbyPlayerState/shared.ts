@@ -4,7 +4,7 @@ import type { LobbyClient } from '../LobbyClient.js'
 
 type LifeLossContext = { reason?: LifeLossReason; previousLives?: number }
 
-export type LobbyPlayerStateOverrides = {
+type LobbyPlayerStateOverrides = {
 	getActivePlayers?: () => LobbyClient[]
 	getActiveTeamPlayers?: (teamId: number) => LobbyClient[]
 	getTeamLives?: (teamId: number) => number

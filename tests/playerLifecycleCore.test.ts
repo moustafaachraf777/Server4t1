@@ -14,10 +14,7 @@ import {
 	disconnectFromLobbyAction,
 	leaveLobbyAction,
 } from '../src/lobbyModerationHandlers.js'
-import {
-	deleteLobbyDisconnectedSlot,
-	getLobbyDisconnectedSlot,
-} from '../src/lobbyReconnectState.js'
+import { getLobbyDisconnectedSlot } from '../src/lobbyReconnectState.js'
 import { lobbyHasPlayer } from '../src/lobbyRosterState.js'
 import { returnToLobbyAction } from '../src/matchExitHandlers.js'
 import { setLocationAction, skipAction } from '../src/matchStateHandlers.js'
@@ -26,33 +23,14 @@ import {
 	assertSinglePayloadIncludes,
 	assertSystemError,
 	clearSent,
+	clearReservedReconnectSlot,
 	createLobbyMatch,
 	createRecordedClient,
 	getLatestSnapshotPlayerPayload,
 	setTeamLivesForTest,
 	type RecordedClient,
+	withMutedConsoleLog,
 } from './helpers.js'
-
-const withMutedConsoleLog = (action: () => void) => {
-	const originalLog = console.log
-	console.log = () => {}
-	try {
-		action()
-	} finally {
-		console.log = originalLog
-	}
-}
-
-const clearReservedReconnectSlot = (
-	lobby: NonNullable<ReturnType<typeof createLobbyMatch>['lobby']>,
-	playerId: string,
-) => {
-	const slot = getLobbyDisconnectedSlot(lobby, playerId)
-	if (slot) {
-		clearTimeout(slot.timer)
-		deleteLobbyDisconnectedSlot(lobby, playerId)
-	}
-}
 
 test('fresh lobby attachment clears stale lobby and match flags before assigning new lobby identity', () => {
 	const host = createRecordedClient()

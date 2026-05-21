@@ -4,7 +4,7 @@ import type { ActionJoinedLobby, ActionRejoinedLobby } from '../actions.js'
 
 export const DISCONNECTED_LOCATION = 'loc_disconnected'
 
-export type LobbySnapshotOverrides = {
+type LobbySnapshotOverrides = {
 	requiresLobbyReady?: () => boolean
 	buildJoinedLobbyAction?: (
 		player: LobbyClient,

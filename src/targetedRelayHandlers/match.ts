@@ -99,6 +99,27 @@ const canClientPauseGroupAnteTimer = (client: Client) => {
 	return isCurrentGroupAnteTimerController(client)
 }
 
+const buildLobbyTimerTraceFields = (
+	client: Client,
+	lobby: NonNullable<Client['lobby']>,
+) => ({
+	lobbyCode: lobby.code,
+	lobbyType: lobby.lobbyType,
+	playerId: client.id,
+})
+
+const buildAnteTimerTraceFields = (
+	client: Client,
+	lobby: NonNullable<Client['lobby']>,
+	time: number,
+) => ({
+	ante: client.ante,
+	controllerId: lobby.anteTimer.controllerId,
+	generation: lobby.anteTimer.generation,
+	...buildLobbyTimerTraceFields(client, lobby),
+	time,
+})
+
 export const startAnteTimerAction = (client: Client) => {
 	const [lobby] = getEnemies(client)
 	if (!lobby || lobby.options.timer !== true) {
@@ -114,9 +135,7 @@ export const startAnteTimerAction = (client: Client) => {
 		!canClientStartGroupAnteTimer(client)
 	) {
 		traceRuntimeEvent('ante_timer.start_ignored', {
-			lobbyCode: lobby.code,
-			lobbyType: lobby.lobbyType,
-			playerId: client.id,
+			...buildLobbyTimerTraceFields(client, lobby),
 			reason: 'not_ready_or_not_controller',
 		})
 		return
@@ -127,9 +146,7 @@ export const startAnteTimerAction = (client: Client) => {
 		!isClientReadyForAnteTimer(client)
 	) {
 		traceRuntimeEvent('ante_timer.start_ignored', {
-			lobbyCode: lobby.code,
-			lobbyType: lobby.lobbyType,
-			playerId: client.id,
+			...buildLobbyTimerTraceFields(client, lobby),
 			reason: 'not_ready_for_pvp',
 		})
 		return
@@ -141,15 +158,7 @@ export const startAnteTimerAction = (client: Client) => {
 	const normalizedTime = setLobbyAnteTimerRunning(lobby, initialSharedTime)
 	const action = buildLobbyAnteTimerAction(lobby)
 
-	traceRuntimeEvent('ante_timer.started', {
-		ante: client.ante,
-		controllerId: lobby.anteTimer.controllerId,
-		generation: lobby.anteTimer.generation,
-		lobbyCode: lobby.code,
-		lobbyType: lobby.lobbyType,
-		playerId: client.id,
-		time: normalizedTime,
-	})
+	traceRuntimeEvent('ante_timer.started', buildAnteTimerTraceFields(client, lobby, normalizedTime))
 	sendAnteTimerAction(lobby, action)
 	scheduleAnteTimerExpiry(lobby)
 }
@@ -169,9 +178,7 @@ export const pauseAnteTimerAction = (client: Client) => {
 		!canClientPauseGroupAnteTimer(client)
 	) {
 		traceRuntimeEvent('ante_timer.pause_ignored', {
-			lobbyCode: lobby.code,
-			lobbyType: lobby.lobbyType,
-			playerId: client.id,
+			...buildLobbyTimerTraceFields(client, lobby),
 			reason: 'not_controller',
 		})
 		return
@@ -182,9 +189,7 @@ export const pauseAnteTimerAction = (client: Client) => {
 		!isClientReadyForAnteTimer(client)
 	) {
 		traceRuntimeEvent('ante_timer.pause_ignored', {
-			lobbyCode: lobby.code,
-			lobbyType: lobby.lobbyType,
-			playerId: client.id,
+			...buildLobbyTimerTraceFields(client, lobby),
 			reason: 'not_ready_for_pvp',
 		})
 		return
@@ -193,14 +198,6 @@ export const pauseAnteTimerAction = (client: Client) => {
 	const normalizedTime = setLobbyAnteTimerPaused(lobby)
 	const action = buildLobbyAnteTimerAction(lobby)
 
-	traceRuntimeEvent('ante_timer.paused', {
-		ante: client.ante,
-		controllerId: lobby.anteTimer.controllerId,
-		generation: lobby.anteTimer.generation,
-		lobbyCode: lobby.code,
-		lobbyType: lobby.lobbyType,
-		playerId: client.id,
-		time: normalizedTime,
-	})
+	traceRuntimeEvent('ante_timer.paused', buildAnteTimerTraceFields(client, lobby, normalizedTime))
 	sendAnteTimerAction(lobby, action)
 }

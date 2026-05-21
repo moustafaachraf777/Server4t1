@@ -24,17 +24,8 @@ import {
 	assertSinglePayloadIncludes,
 	clearSent,
 	createLobbyMatch,
+	withMutedConsoleLog,
 } from './helpers.js'
-
-const withMutedConsoleLog = (action: () => void) => {
-	const originalLog = console.log
-	console.log = () => {}
-	try {
-		action()
-	} finally {
-		console.log = originalLog
-	}
-}
 
 test('returnToLobbyAction removes an active player from match state and broadcasts lobby state', () => {
 	const { lobby, sender, target, outsider } = createLobbyMatch('ffa', true)

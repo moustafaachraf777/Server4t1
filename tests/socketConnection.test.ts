@@ -3,6 +3,7 @@ import { EventEmitter } from 'node:events'
 import type { AddressInfo, Socket } from 'node:net'
 import test from 'node:test'
 import { createSocketConnectionHandler } from '../src/socket/socketConnection.js'
+import { withMutedConsoleLog, withMutedConsoleWarn } from './helpers.js'
 
 const INPUT_LIMIT_BYTES = 1024 * 1024
 
@@ -67,26 +68,6 @@ const connectFakeSocket = () => {
 	})(socket as unknown as Socket)
 
 	return { socket, messages, disconnects }
-}
-
-const withMutedConsoleWarn = (action: () => void) => {
-	const originalConsoleWarn = console.warn
-	console.warn = () => undefined
-	try {
-		action()
-	} finally {
-		console.warn = originalConsoleWarn
-	}
-}
-
-const withMutedConsoleLog = (action: () => void) => {
-	const originalConsoleLog = console.log
-	console.log = () => undefined
-	try {
-		action()
-	} finally {
-		console.log = originalConsoleLog
-	}
 }
 
 test('socket connection buffers split newline-delimited messages', () => {

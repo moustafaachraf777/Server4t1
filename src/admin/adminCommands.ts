@@ -18,7 +18,7 @@ export type AdminCommandPayload = {
 	[key: string]: unknown
 }
 
-export type AdminHandler = (parsed: AdminCommandPayload, socket: Socket) => void
+type AdminHandler = (parsed: AdminCommandPayload, socket: Socket) => void
 
 export type AdminHandlerMap = Record<string, AdminHandler>
 

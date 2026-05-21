@@ -76,7 +76,7 @@ const broadcastGlobalBlindStart = (lobby: Client['lobby']) => {
 	return true
 }
 
-export const tryStartPendingPvpBlindIfReady = (
+const tryStartPendingPvpBlindIfReady = (
 	lobby: Client['lobby'],
 ): boolean => {
 	if (!lobby || hasDisconnectedPvpBlindBlocker(lobby)) {
@@ -105,7 +105,7 @@ export const tryStartPendingPvpBlindIfReady = (
 	return broadcastGlobalBlindStart(lobby)
 }
 
-export const tryStartPendingTeamBlindIfReady = (
+const tryStartPendingTeamBlindIfReady = (
 	lobby: Client['lobby'],
 	teamId?: number,
 ): boolean => {

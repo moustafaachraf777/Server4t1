@@ -13,23 +13,23 @@ import type {
 import {
 	type ProtocolServerActionOwnershipEntry,
 	type ProtocolV2CapableClient,
-	protocolServerActionOwnership,
+	protocolServerFamilyOwnership,
 	sendProtocolServerAction,
 } from './shared.js'
 
 export const MATCH_PROTOCOL_SERVER_ACTION_OWNERSHIP: readonly ProtocolServerActionOwnershipEntry[] =
-	[
-		protocolServerActionOwnership('startGame', 'match'),
-		protocolServerActionOwnership('startBlind', 'match'),
-		protocolServerActionOwnership('stopGame', 'match'),
-		protocolServerActionOwnership('endPvP', 'match'),
-		protocolServerActionOwnership('enemyInfo', 'match'),
-		protocolServerActionOwnership('playerInfo', 'match'),
-		protocolServerActionOwnership('enemyLocation', 'match'),
-		protocolServerActionOwnership('speedrun', 'match'),
-		protocolServerActionOwnership('startAnteTimer', 'match'),
-		protocolServerActionOwnership('pauseAnteTimer', 'match'),
-	]
+	protocolServerFamilyOwnership('match', [
+		'startGame',
+		'startBlind',
+		'stopGame',
+		'endPvP',
+		'enemyInfo',
+		'playerInfo',
+		'enemyLocation',
+		'speedrun',
+		'startAnteTimer',
+		'pauseAnteTimer',
+	])
 
 export type MatchProtocolServerAction =
 	| ActionStartGame

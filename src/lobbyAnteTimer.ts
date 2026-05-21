@@ -192,11 +192,7 @@ export class LobbyAnteTimerState {
 	}
 }
 
-export const getEffectiveLobbyAnteTimerState = (lobby: Lobby) => {
-	return lobby.anteTimer.getEffectiveState()
-}
-
-export const getLobbyAnteTimerSyncState = (lobby: Lobby) => {
+const getLobbyAnteTimerSyncState = (lobby: Lobby) => {
 	return lobby.anteTimer.getSyncState()
 }
 

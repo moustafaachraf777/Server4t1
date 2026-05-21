@@ -4,6 +4,10 @@ import Client from '../src/Client.js'
 import GameModes from '../src/GameMode.js'
 import Lobby from '../src/Lobby.js'
 import { attachFreshClientToLobby } from '../src/lobbyClientAttachment.js'
+import {
+	deleteLobbyDisconnectedSlot,
+	getLobbyDisconnectedSlot,
+} from '../src/lobbyReconnectState.js'
 import type { ProtocolV2Envelope } from '../src/protocol/v2/messages/index.js'
 import {
 	findProtocolV2DescriptorForAction,
@@ -67,6 +71,60 @@ export const setTeamLivesForTest = (
 	}
 }
 
+export const clearReservedReconnectSlot = (
+	lobby: Lobby,
+	playerId: string,
+) => {
+	const slot = getLobbyDisconnectedSlot(lobby, playerId)
+	if (slot) {
+		clearTimeout(slot.timer)
+		deleteLobbyDisconnectedSlot(lobby, playerId)
+	}
+}
+
+export const withMutedConsoleLog = <T>(action: () => T): T => {
+	const originalLog = console.log
+	console.log = () => undefined
+	try {
+		return action()
+	} finally {
+		console.log = originalLog
+	}
+}
+
+export const withMutedConsoleWarn = <T>(action: () => T): T => {
+	const originalWarn = console.warn
+	console.warn = () => undefined
+	try {
+		return action()
+	} finally {
+		console.warn = originalWarn
+	}
+}
+
+export const withTemporaryEnv = <T>(
+	key: string,
+	value: string | undefined,
+	action: () => T,
+): T => {
+	const previousValue = process.env[key]
+	if (value === undefined) {
+		delete process.env[key]
+	} else {
+		process.env[key] = value
+	}
+
+	try {
+		return action()
+	} finally {
+		if (previousValue === undefined) {
+			delete process.env[key]
+		} else {
+			process.env[key] = previousValue
+		}
+	}
+}
+
 export const getEnvelopesByAction = (
 	client: RecordedClient,
 	action: string,
@@ -90,7 +148,7 @@ export const getLatestPayloadByAction = (
 	return envelope.payload
 }
 
-export const getPayloadByActionAt = (
+const getPayloadByActionAt = (
 	client: RecordedClient,
 	action: string,
 	index: number,
@@ -239,7 +297,7 @@ export const assertSystemError = (
 	)
 }
 
-export const getClientRouteDescriptor = (
+const getClientRouteDescriptor = (
 	actionName: string,
 ): ProtocolV2RouteDescriptor => {
 	const descriptor = findProtocolV2DescriptorForAction(

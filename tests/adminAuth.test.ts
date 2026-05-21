@@ -11,20 +11,7 @@ import {
 	createAdminSignatureVerifier,
 	loadAdminPublicKey,
 } from '../src/admin/adminAuth.js'
-
-const withAdminPublicKeyPath = <T>(path: string, callback: () => T): T => {
-	const previousPath = process.env.ADMIN_PUBLIC_KEY_PATH
-	process.env.ADMIN_PUBLIC_KEY_PATH = path
-	try {
-		return callback()
-	} finally {
-		if (previousPath === undefined) {
-			delete process.env.ADMIN_PUBLIC_KEY_PATH
-		} else {
-			process.env.ADMIN_PUBLIC_KEY_PATH = previousPath
-		}
-	}
-}
+import { withMutedConsoleWarn, withTemporaryEnv } from './helpers.js'
 
 test('loadAdminPublicKey reads a configured public key path', () => {
 	const tempDir = mkdtempSync(join(tmpdir(), 'mp-admin-key-'))
@@ -37,8 +24,10 @@ test('loadAdminPublicKey reads a configured public key path', () => {
 			'utf-8',
 		)
 
-		const loaded = withAdminPublicKeyPath(publicKeyPath, () =>
-			loadAdminPublicKey(),
+		const loaded = withTemporaryEnv(
+			'ADMIN_PUBLIC_KEY_PATH',
+			publicKeyPath,
+			() => loadAdminPublicKey(),
 		)
 
 		assert.equal(loaded.path, publicKeyPath)
@@ -50,20 +39,19 @@ test('loadAdminPublicKey reads a configured public key path', () => {
 
 test('loadAdminPublicKey rejects unreadable configured key material', () => {
 	const tempDir = mkdtempSync(join(tmpdir(), 'mp-admin-bad-key-'))
-	const originalWarn = console.warn
-	console.warn = () => undefined
 	try {
 		const publicKeyPath = join(tempDir, 'admin_public.pem')
 		writeFileSync(publicKeyPath, 'not a public key', 'utf-8')
 
-		const loaded = withAdminPublicKeyPath(publicKeyPath, () =>
-			loadAdminPublicKey(),
+		const loaded = withMutedConsoleWarn(() =>
+			withTemporaryEnv('ADMIN_PUBLIC_KEY_PATH', publicKeyPath, () =>
+				loadAdminPublicKey(),
+			),
 		)
 
 		assert.equal(loaded.key, null)
 		assert.equal(loaded.path, null)
 	} finally {
-		console.warn = originalWarn
 		rmSync(tempDir, { recursive: true, force: true })
 	}
 })

@@ -76,7 +76,7 @@ export const clientIntent = (
 	persistence: 'none',
 })
 
-export const actionRoute = (
+const actionRoute = (
 	actionName: ActionName,
 	protocol: ProtocolDescriptor,
 ): ActionRouteEntry => ({

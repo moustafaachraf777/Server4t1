@@ -109,53 +109,48 @@ export const sendTeamMoneyAction = (
 		return rejectSend('You can only send money to teammates.', 'different_team')
 	}
 
-	// The client owns its current Balatro money total; the server only validates
-	// lobby/team routing and the transfer shape. The reported balance still must
-	// cover the transfer so negative/local-debt states cannot send money.
-	client.money = normalizeMoney(Number(money))
+	const reportedSenderMoney = normalizeMoney(Number(money))
+	client.money = reportedSenderMoney
 
 	const transferAmount = Number(amount)
 	if (!isWholeDollarAmount(transferAmount)) {
 		return rejectSend(
 			'Transfers must be whole-dollar amounts of at least $1.',
 			'invalid_amount',
-			{ ...traceFields, reportedMoney: client.money },
+			{ ...traceFields, reportedMoney: reportedSenderMoney },
 		)
 	}
 
-	if (client.money < transferAmount) {
+	if (reportedSenderMoney < transferAmount) {
 		return rejectSend(
 			'You do not have enough money to send.',
 			'reported_money_below_amount',
 			{
 				...traceFields,
 				amount: transferAmount,
-				reportedMoney: client.money,
+				reportedMoney: reportedSenderMoney,
 			},
 		)
 	}
 
-	client.money -= transferAmount
-	target.money += transferAmount
+	client.money = reportedSenderMoney - transferAmount
 	traceRuntimeEvent('team_money.send_applied', {
 		clientId: client.id,
 		targetPlayerId: target.id,
 		lobbyCode: lobby.code,
 		amount: transferAmount,
-		senderMoney: client.money,
-		targetMoney: target.money,
+		reportedSenderMoney,
+		senderMoneyAfterTransfer: client.money,
 	})
 
 	sendTeamServerAction(client, {
 		action: 'moneyUpdate',
-		money: client.money,
 		delta: -transferAmount,
 		sourcePlayerId: target.id,
 	})
 
 	sendTeamServerAction(target, {
 		action: 'moneyUpdate',
-		money: target.money,
 		delta: transferAmount,
 		sourcePlayerId: client.id,
 	})

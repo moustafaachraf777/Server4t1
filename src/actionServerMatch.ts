@@ -60,7 +60,7 @@ export type ActionPauseAnteTimer = {
 } & AnteTimerSyncFields
 export type ActionMoneyUpdate = {
 	action: 'moneyUpdate'
-	money: number
+	money?: number
 	delta?: number
 	sourcePlayerId?: string
 }
